@@ -121,7 +121,7 @@ test("player and season pages preserve historical averages and shooting percenta
     player: { id: "player", name: "Test Player", number: 7 }, averages: { ppg: "9", rpg: "3", apg: "2" },
     games: [{ ...player, game_id: game.id, opponent_name: game.opponent_name, round_number: 2 }],
   });
-  for (const text of ["Test Player", "1 games played", "PPG", "RPG", "APG", "vs Opponents"]) assert.ok(html.includes(text), text);
+  for (const text of ["Test Player", "1 games played", "PTS", "REB", "AST", "vs Opponents"]) assert.ok(html.includes(text), text);
   const season = await renderPage("/src/pages/SeasonStatsPage.jsx", "/season", "/season", ["season-stats"], [{
     ...player, gp: 2, pts: 18, ast: 4, reb_total: 6, reb_def: 4, reb_off: 2,
     stl: 2, tov: 4, fgm: 4, fga: 6, threem: 1, threea: 2, ftm: 0, fta: 0,
@@ -218,7 +218,8 @@ test("player details show season shooting totals with weighted percentages and e
       {game_id:"b",two_made:1,two_miss:0,three_made:0,three_miss:2,ft_made:2,ft_miss:1},
     ],
   });
-  assert.match(html,/aria-label="Season shooting"/);
+  assert.match(html,/aria-label="Player statistics"/);
+  assert.doesNotMatch(html,/aria-label="Season shooting"/);
   for (const value of ["3/6 (50%)","2/3 (66.7%)","1/3 (33.3%)","2/4 (50%)"]) assert.ok(html.includes(value),value);
   const empty = await renderPage("/src/pages/PlayerDetailsPage.jsx", "/players/:playerId", "/players/player", ["player-details", "player"], {player:{id:"player",name:"Shooter"},games:[]});
   assert.match(empty,/0\/0 \(0%\)/);
