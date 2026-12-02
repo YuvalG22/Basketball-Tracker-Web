@@ -7,5 +7,5 @@ const names = { afeka:AFEKA_NAME_HE, ariel:"אוניברסיטת אריאל", bi
 export const PreferencesContext = createContext({ language:"he", theme:"light" });
 export function usePreferences() {
   const preferences = useContext(PreferencesContext);
-  return { ...preferences, t: text => transcd late(text, preferences.language), teamName: name => preferences.language === "he" ? names[findTeam(name)?.id] ?? name : englishTeamName(name), playerName: name => localizedPlayerName(name, preferences.language) };
+  return { ...preferences, t: text => translate(text, preferences.language), teamName: name => preferences.language === "he" ? names[findTeam(name)?.id] ?? name : englishTeamName(name), playerName: name => localizedPlayerName(name, preferences.language) };
 }
