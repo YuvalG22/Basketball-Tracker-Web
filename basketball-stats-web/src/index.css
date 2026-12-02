@@ -48,7 +48,8 @@
   --color-background: #F2F6FC;
   --color-surface: #FFFFFF;
   --color-raised: #E8F0FF;
-  --color-box-score-stripe: #D6EBFF;
+  --color-box-score-stripe: #F1F7FF;
+  --color-box-score-section: #C7DCF5;
   --color-line: #D2DEEF;
   --color-ink: #142442;
   --color-muted: #536781;
@@ -124,6 +125,7 @@ button:not(:disabled), a {
   --color-surface: #141414;
   --color-raised: #202020;
   --color-box-score-stripe: #172A3D;
+  --color-box-score-section: #101F32;
   --color-line: #363636;
   --color-ink: #f2f2f2;
   --color-muted: #adadad;
