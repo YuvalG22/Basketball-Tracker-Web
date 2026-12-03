@@ -1,5 +1,8 @@
 ﻿import { AFEKA_NAME_EN, AFEKA_NAME_HE } from "../utils/teamNames.js";
 export const hebrew = {
+  PIR: "מדד",
+  "Performance index rating": "מדד יעילות",
+  "Shots rejected": "זריקות שנחסמו",
   "Next game": "המשחק הבא",
   "Time to be confirmed": "שעה טרם נקבעה",
   "No scoring events recorded for this period.":

@@ -31,9 +31,12 @@ const logStats = [
   ["STL", "steals", "Steals"],
   ["BLK", "blocks", "Blocks"],
   ["TOV", "turnovers", "Turnovers"],
+  ["PIR", "pir", "Performance index rating"],
 ];
 const gameStats = (game) => [
   ...countingStats,
+  ...(game.pir == null ? [] : [["PIR", "pir"]]),
+  ...(game.shots_rejected == null ? [] : [["Shots rejected", "shots_rejected"]]),
   ...(game.fouls == null ? [] : [["Fouls", "fouls"]]),
   ...(game.fouls_drawn == null ? [] : [["Fouls drawn", "fouls_drawn"]]),
 ];
@@ -263,7 +266,7 @@ export default function PlayerGameLog({ games, playerId, player, playerName }) {
                         data-label={t(full)}
                         data-compact-label={t(label)}
                       >
-                        <span dir="ltr">{count(game[key])}</span>
+                        <span dir="ltr">{game[key] == null ? "—" : count(game[key])}</span>
                       </td>
                     ))}
                     {shots.map(([label, made, attempts]) => (

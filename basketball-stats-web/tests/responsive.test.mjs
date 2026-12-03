@@ -48,6 +48,29 @@ async function render(module, props, key = "one") {
 }
 async function click(element) { await act(async () => element.click()); }
 
+test("PIR displays signed game totals and follows the selected quarter", async () => {
+  const players = [
+    {player_id:'pir-a',player_name:'PIR A',pir:5,defensive_rebounds:0,offensive_rebounds:0},
+    {player_id:'pir-b',player_name:'PIR B',pir:-2,defensive_rebounds:0,offensive_rebounds:0},
+  ];
+  await render('/src/components/BoxScore.jsx',{game,players,events:[],lineupEvents:[]},'pir-box');
+  const index = [...container.querySelectorAll('thead th')].findIndex(cell=>cell.textContent==='PIR');
+  assert.ok(index>0);
+  assert.equal(container.querySelectorAll('tbody tr')[1].cells[index].textContent,'-2');
+  assert.equal(container.querySelector('tfoot tr').cells[index].textContent,'3');
+  const {PlayerGameDialog} = await vite.ssrLoadModule('/src/components/PlayerGameLog.jsx');
+  await act(async () => renderInEnglish(React.createElement(PlayerGameDialog,{
+    game:{...game,pir:5,shots_rejected:1,periods:[{period:2,pir:-2,shots_rejected:1}]},
+    playerName:'PIR A',onClose(){},
+  })));
+  const value = label => [...container.querySelectorAll('dt')].find(node=>node.textContent===label).nextElementSibling.textContent;
+  assert.equal(value('PIR'),'5');
+  assert.equal(value('Shots rejected'),'1');
+  await click([...container.querySelectorAll('button')].find(button=>button.textContent==='Q2'));
+  assert.equal(value('PIR'),'-2');
+  assert.equal(value('Shots rejected'),'1');
+});
+
 test("fouls drawn display separately in box score totals, player quarters and team stats", async () => {
   const players = [
     {player_id:'drawn-a',player_name:'Drawer A',fouls:1,fouls_drawn:2,defensive_rebounds:0,offensive_rebounds:0},
@@ -374,7 +397,8 @@ test("player game log lists all stats and opens a centered performance dialog", 
     for (const label of ["BLK", "TOV", "FG", "2PT", "3PT", "FT"]) assert.ok(container.querySelector("thead").textContent.includes(label), label);
     assert.match(opener.closest("tr").textContent, /L 90-100/);
     assert.ok(opener.closest("tr").textContent.includes("7/12 (58%)"));
-    assert.doesNotMatch(container.querySelector("thead").textContent, /PIR|DREB|OREB|FG%/);
+    assert.match(container.querySelector("thead").textContent, /PIR/);
+    assert.doesNotMatch(container.querySelector("thead").textContent, /DREB|OREB|FG%/);
     opener.focus();
     await click(opener);
     let dialog = container.querySelector("dialog");
@@ -397,7 +421,7 @@ test("box score preserves column and roster order without sorting controls", asy
     { player_id:'a',player_name:'Alpha',points:10 }, { player_id:'b',player_name:'Beta',points:2 }, { player_id:'c',player_name:'Gamma',points:30 },
   ].map(player => ({ ...player, defensive_rebounds:2,offensive_rebounds:1,assists:1,steals:0,blocks:0,fouls:3,turnovers:2,two_made:2,two_miss:1,three_made:1,three_miss:2,ft_made:0,ft_miss:0 }));
   await render('/src/components/BoxScore.jsx', { game,players,events:[],lineupEvents:[] }, 'sort-cycle');
-  assert.deepEqual([...container.querySelectorAll('thead th')].map(el=>el.textContent), ['Player','MIN','PTS','REB','AST','STL','BLK','FG','Threes','FT','TO','PF','FD','+/-']);
+  assert.deepEqual([...container.querySelectorAll('thead th')].map(el=>el.textContent), ['Player','MIN','PTS','REB','AST','STL','BLK','FG','Threes','FT','TO','PF','FD','PIR','+/-']);
   assert.equal(container.querySelector('tbody tr').lastElementChild.textContent, '—');
   const names=()=>[...container.querySelectorAll('tbody tr')].map(row=>row.cells[0].querySelector('bdi').textContent);
   assert.deepEqual(names(),['Alpha','Beta','Gamma']);
@@ -423,7 +447,7 @@ test("box score totals aggregate both lineup groups, shooting, rebounds and reco
     ],
   }, 'box-totals');
   const cells = [...container.querySelectorAll('tfoot tr > *')];
-  assert.deepEqual(cells.map(cell => cell.textContent), ['Totals', '200:00', '45', '15', '6', '0', '6', '23/41', '5/17', '0/0', '12', '18', '—', '+45']);
+  assert.deepEqual(cells.map(cell => cell.textContent), ['Totals', '200:00', '45', '15', '6', '0', '6', '23/41', '5/17', '0/0', '12', '18', '—', '—', '+45']);
   assert.equal(container.querySelector('tbody button').textContent, '0Total Player 0');
   assert.equal(container.querySelector('tbody button').dir, 'ltr');
   assert.equal(container.querySelectorAll('tbody img, tbody svg').length, 0);
@@ -587,6 +611,35 @@ test("season MPG has a dedicated ranking card with numeric time sorting", async 
     assert.ok(dialog.textContent.indexOf('High')<dialog.textContent.indexOf('Low'));
     assert.ok(dialog.textContent.indexOf('Third')<dialog.textContent.indexOf('Unknown'));
   } finally { await act(async()=>root.render(null));client.clear(); }
+});
+
+test("season PIR ranks averages numerically, including zero, negatives and unavailable data", async () => {
+  const { default: Page } = await vite.ssrLoadModule('/src/pages/SeasonStatsPage.jsx');
+  const { MinutesContext } = await vite.ssrLoadModule('/src/timing/context.js');
+  const client = new QueryClient({defaultOptions:{queries:{staleTime:Infinity,retry:false}}});
+  client.setQueryData(['season-stats','26/27'], [
+    {player_id:'positive',player_name:'Positive',gp:2,pir:5},
+    {player_id:'negative',player_name:'Negative',gp:2,pir:-7},
+    {player_id:'zero',player_name:'Zero',gp:1,pir:0},
+    {player_id:'unknown',player_name:'Unknown',gp:1},
+  ]);
+  try {
+    await act(async()=>renderInEnglish(React.createElement(QueryClientProvider,{client},
+      React.createElement(MinutesContext.Provider,{value:{games:{},averages:{},seasons:{"26/27":{averages:{}}}}},
+        React.createElement(MemoryRouter,null,React.createElement(Page))))));
+    const heading = [...container.querySelectorAll('h2')].find(el=>el.textContent==='Performance index rating');
+    const card = heading.parentElement.parentElement.parentElement;
+    assert.match(card.textContent,/2\.5/);
+    assert.match(card.textContent,/-3\.5/);
+    assert.match(card.textContent,/0\.0/);
+    assert.doesNotMatch(card.textContent,/Unknown/);
+    assert.ok(card.textContent.indexOf('Positive')<card.textContent.indexOf('Zero'));
+    assert.ok(card.textContent.indexOf('Zero')<card.textContent.indexOf('Negative'));
+    await click(card.querySelector('button'));
+    const dialog=container.querySelector('dialog');
+    assert.ok(dialog.textContent.indexOf('Negative')<dialog.textContent.indexOf('Unknown'));
+    assert.match(dialog.textContent,/—/);
+  } finally { await act(async()=>root.render(null)); client.clear(); }
 });
 
 test("season plus/minus ranks per-game averages and lists unknown values last", async () => {

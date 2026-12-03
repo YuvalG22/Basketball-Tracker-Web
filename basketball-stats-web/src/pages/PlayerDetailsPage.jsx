@@ -200,6 +200,7 @@ function SeasonStatistics({ games, averages, timing, playerId, average }) {
     ["Assists", average("assists", "apg")],
     ["Steals", average("steals", "spg")],
     ["Blocks", average("blocks", "bpg")],
+    ["PIR", games.every(game => game.pir != null) && games.length ? average("pir", "pir") : "—"],
     ["Turnovers", average("turnovers", "tpg")],
     ["Fouls", formatAverage(foulAverage)],
     ["Fouls drawn", formatAverage(drawnAverage)],

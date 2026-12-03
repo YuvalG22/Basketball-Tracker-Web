@@ -30,6 +30,11 @@ function sortValue(player, stat) {
   return stat.customValue ? parseFloat(stat.customValue(player)) : Number(getAverage(player, stat.key));
 }
 const statCards = [{
+  title: "Performance index rating",
+  label: "PIR",
+  customValue: player => player.pir == null ? "—" : getAverage(player, "pir"),
+  sortValue: player => player.pir == null ? -Infinity : Number(getAverage(player, "pir"))
+}, {
   title: "Minutes per game",
   label: "MPG",
   customValue: player => formatMinutes(player.mpgSeconds),

@@ -11,6 +11,9 @@ const hebrewNames = new Map([
   ["Noam Ofir", "נועם אופיר"],
   ["Adi Eckstein", "עדי אקשטיין"],
   ["Guy Shturman", "גיא שטורמן"],
+  ["Nadav Modai", "נדב מודעי"],
+  ["Omri Katz", "עומרי כץ"],
+  ["Daniel Freund", "דניאל פריינד"],
 ].map(([name, hebrew]) => [normalizeName(name), hebrew]));
 
 function normalizeName(name) {
