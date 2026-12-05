@@ -5,6 +5,7 @@ import { usePreferences } from "../preferences/context";
 import { calculatePlayingTime, formatMinutes } from "../utils/playingTime";
 import { calculatePlusMinus, formatPlusMinus } from "../utils/plusMinus";
 import { PlayerGameDialog } from "./PlayerGameLog";
+import LiveIndicator from "./LiveIndicator";
 const columns = [["MIN", "seconds"], ["PTS", "points"], ["REB", "rebounds"], ["AST", "assists"], ["STL", "steals"], ["BLK", "blocks"], ["FG", "fg"], ["Threes", "three_made"], ["FT", "ft_made"], ["TO", "turnovers"], ["PF", "fouls"], ["FD", "fouls_drawn"], ["PIR", "pir"], ["+/-", "plusMinus"]];
 const shot = (made, miss) => `${Number(made ?? 0)}/${Number(made ?? 0) + Number(miss ?? 0)}`;
 const statValue = (player, key) => key === "plusMinus" ? formatPlusMinus(player.plusMinus) : key === "seconds" ? formatMinutes(player.seconds) : key === "fg" ? shot(Number(player.two_made ?? 0) + Number(player.three_made ?? 0), Number(player.two_miss ?? 0) + Number(player.three_miss ?? 0)) : key === "three_made" ? shot(player.three_made, player.three_miss) : key === "ft_made" ? shot(player.ft_made, player.ft_miss) : player[key] ?? "—";
@@ -14,6 +15,7 @@ export default function BoxScore({ game, players, events, lineupEvents, shots = 
   const [selectedId, setSelectedId] = useState(null);
   const histories = useQueries({ queries: players.map(player => ({ queryKey: ["player-details", String(player.player_id)], queryFn: () => getPlayerDetails(player.player_id), enabled: game.status !== "LIVE" && (player.defensive_rebounds == null || player.offensive_rebounds == null || String(player.player_id) === selectedId) })) });
   const timing = calculatePlayingTime({ game, players, events, lineupEvents });
+  const onCourt = new Set(timing.onCourt);
   const plusMinus = calculatePlusMinus({ game, players, events, lineupEvents });
   const rows = players.map((player, index) => {
     const history = histories[index].data?.games?.find(row => String(row.game_id) === String(game.id));
@@ -41,7 +43,7 @@ export default function BoxScore({ game, players, events, lineupEvents, shots = 
         {groups.map(([label, group]) => <tbody key={label ?? "players"}>
           {label && <tr className="border-b border-line bg-box-score-section"><th scope="rowgroup" colSpan={columns.length + 1} className="px-3 py-1 text-start font-semibold">{t(label)}</th></tr>}
           {group.map((player, index) => <tr key={player.player_id} onClick={() => setSelectedId(String(player.player_id))} className={`cursor-pointer border-b border-line ${(index + (label ? groups[0][1].length : 0)) % 2 ? "bg-box-score-stripe" : "bg-surface"} hover:bg-line focus-within:bg-line last:border-b-0`}>
-            <td className="sticky start-0 bg-inherit px-3 py-1"><button type="button" dir={language === "he" ? "rtl" : "ltr"} aria-haspopup="dialog" onClick={event => { event.stopPropagation(); setSelectedId(String(player.player_id)); }} className="flex min-h-7 w-full items-center gap-2 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-accent"><span dir="ltr" className={`w-6 shrink-0 text-muted ${language === "he" ? "text-right" : "text-left"}`}>{player.player_number ?? "—"}</span><bdi className="min-w-0 truncate font-bold text-ink">{playerName(player.player_name)}</bdi></button></td>
+            <td className="sticky start-0 bg-inherit px-3 py-1"><button type="button" dir={language === "he" ? "rtl" : "ltr"} aria-haspopup="dialog" onClick={event => { event.stopPropagation(); setSelectedId(String(player.player_id)); }} className="flex min-h-7 w-full items-center gap-2 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-accent"><span dir="ltr" className={`w-6 shrink-0 text-muted ${language === "he" ? "text-right" : "text-left"}`}>{player.player_number ?? "—"}</span><bdi className="min-w-0 truncate font-bold text-ink">{playerName(player.player_name)}</bdi>{onCourt.has(String(player.player_id)) && <LiveIndicator label={t("On court")} />}</button></td>
             {columns.map(([, key]) => <td key={key} dir="ltr" className={`whitespace-nowrap px-1 py-1 text-center tabular-nums ${key === "points" ? "box-score-points font-extrabold" : ""}`}>{statValue(player, key)}</td>)}
           </tr>)}
         </tbody>)}

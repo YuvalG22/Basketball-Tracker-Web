@@ -1,4 +1,5 @@
 import { LiveClock } from "./LiveGames";
+import LiveIndicator from "./LiveIndicator";
 import GameShotMap from "./GameShotMap";
 import { useId, useState } from "react";
 import TeamStats from "./TeamStats";
@@ -67,7 +68,7 @@ function GameHeader({
   const regulationPeriods = Number(game.quarters_count) || 4;
   return <div className="rounded-[20px] bg-surface p-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <div className="rounded-full bg-raised px-3 py-1 text-xs font-bold text-muted">{t(game.status === "LIVE" ? "LIVE" : "FINAL")}
+        <div className="rounded-full bg-raised px-3 py-1 text-xs font-bold text-muted">{game.status === "LIVE" ? <LiveIndicator label={t("LIVE")} showLabel /> : t("FINAL")}
 
 
         </div>
@@ -93,16 +94,13 @@ function GameHeader({
             {awayScore} - {homeScore}
           </div>
 
-          <div className="mt-2 text-sm font-bold text-muted">{t(game.status === "LIVE" ? "LIVE" : "FINAL")}
-
-
-          </div>
+          {game.status === "LIVE" ? <LiveClock game={game} /> : <div className="mt-2 text-sm font-bold text-muted">{t("FINAL")}</div>}
         </div>
 
         <HeaderTeam name={homeTeamName} />
       </div>
       </div>
-      {game.status === "LIVE" && <><LiveClock game={game} /><p className="mt-2 text-sm text-muted">{t("Team fouls")}: {events.filter(e => Number(e.period) === Number(game.current_period) && ["PF", "TECH_PLAYER"].includes(e.type)).length} {"\u2013"} {events.filter(e => Number(e.period) === Number(game.current_period) && ["OPP_PF", "OPP_TECH_PLAYER"].includes(e.type)).length}</p></>}
+      {game.status === "LIVE" && <p className="mt-2 text-sm text-muted">{t("Team fouls")}: {events.filter(e => Number(e.period) === Number(game.current_period) && ["PF", "TECH_PLAYER"].includes(e.type)).length} {"\u2013"} {events.filter(e => Number(e.period) === Number(game.current_period) && ["OPP_PF", "OPP_TECH_PLAYER"].includes(e.type)).length}</p>}
       <div className="mt-4">
           <MomentumChart momentumPoints={momentumPoints} opponentName={game.opponent_name} periodLength={game.quarter_length_sec} regulationPeriods={regulationPeriods} recordedPeriods={periodScores.length} />
         </div>

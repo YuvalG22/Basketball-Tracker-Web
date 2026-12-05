@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { apiClient } from '../api/apiClient';
 import { usePreferences } from '../preferences/context';
 import { liveClock } from '../utils/liveClock';
+import LiveIndicator from './LiveIndicator';
 
 function useLiveGames() {
   return useQuery({ queryKey: ['live-games'], queryFn: async () => {
@@ -20,9 +21,12 @@ export function LiveClock({ game }) {
   // This timer checks feed health only; game time changes with confirmed snapshots.
   const now = Number(game.server_now || localNow) + Math.max(0, localNow - Number(game.received_at || localNow));
   const clock = liveClock(game, now);
-  return <div className="mt-2 text-sm font-semibold">
-    <span dir="ltr">{t(Number(game.current_period || 1) > Number(game.quarters_count || 4) ? `OT${game.current_period - Number(game.quarters_count || 4)}` : `Q${game.current_period || 1}`)} · {clock.text}</span>
-    <span className="ms-2 text-muted">{t(clock.interrupted ? 'Live updates interrupted' : game.is_clock_running ? 'Running' : 'Paused')}</span>
+  return <div className="live-clock mt-2 flex flex-col items-center gap-1 font-semibold">
+    <span dir="ltr" className="flex items-center gap-2">
+      <span className="text-sm text-muted">{t(Number(game.current_period || 1) > Number(game.quarters_count || 4) ? `OT${game.current_period - Number(game.quarters_count || 4)}` : `Q${game.current_period || 1}`)}</span>
+      <span className="live-clock-time text-3xl font-black tabular-nums sm:text-4xl">{clock.text}</span>
+    </span>
+    <span className="text-xs text-muted">{t(clock.interrupted ? 'Live updates interrupted' : game.is_clock_running ? 'Running' : 'Paused')}</span>
   </div>;
 }
 
@@ -33,9 +37,11 @@ export default function LiveGames() {
   if (!data.length) return null;
   const prominent = pathname === '/';
   return <aside className="mb-5 space-y-2" aria-label={t('Live games')}>
-    {data.map(game => <Link key={game.id} to={`/games/${game.id}`} className={`block rounded-2xl border border-success bg-surface ${prominent ? 'p-5 text-xl' : 'px-4 py-3 text-sm'}`}>
-      <span className="me-3 rounded-lg bg-success px-2 py-1 text-xs font-bold text-white">{t('LIVE')}</span>
-      <span className="font-bold">{teamName('Afeka')} <span dir="ltr">{game.team_score} – {game.opponent_score}</span> {teamName(game.opponent_name)}</span>
+    {data.map(game => <Link key={game.id} to={`/games/${game.id}`} className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-danger bg-surface ${prominent ? 'p-5 text-xl' : 'px-4 py-3 text-sm'}`}>
+      <span className="flex min-w-0 flex-wrap items-center gap-3">
+        <span className="rounded-lg bg-raised px-2 py-1 text-xs font-bold"><LiveIndicator label={t('LIVE')} showLabel /></span>
+        <span className="font-bold">{teamName('Afeka')} <span dir="ltr">{game.team_score} – {game.opponent_score}</span> {teamName(game.opponent_name)}</span>
+      </span>
       <LiveClock game={game} />
     </Link>)}
   </aside>;

@@ -2,7 +2,7 @@
 // Opening-lineup taps may be recorded after the game clock has started.
 export function calculatePlayingTime({ game, players = [], events = [], lineupEvents = [] }) {
   const length = Number(game.quarter_length_sec);
-  const result = { seconds: {}, starters: null };
+  const result = { seconds: {}, starters: null, onCourt: [] };
   if (!(length > 0) || !lineupEvents.length) return result;
   const roster = new Set(players.map(player => String(player.player_id)));
   const elapsed = event => (Number(event.period) - 1) * length + length - Number(event.clock_sec_remaining);
@@ -69,6 +69,8 @@ export function calculatePlayingTime({ game, players = [], events = [], lineupEv
     if (seconds === 0 && activity.some(key => Number(player[key] ?? 0) > 0)) continue;
     result.seconds[id] = seconds;
   }
+  // Substitutions can be newer than the last published clock snapshot.
+  if (game.status === 'LIVE') result.onCourt = [...active.keys()];
   return result;
 }
 

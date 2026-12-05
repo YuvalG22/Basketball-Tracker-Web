@@ -1,5 +1,22 @@
 @import "tailwindcss";
 
+.live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #ef4444;
+  animation: live-breathe 2s ease-in-out infinite;
+}
+@keyframes live-breathe {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(239 68 68 / 35%); }
+  50% { opacity: .55; box-shadow: 0 0 0 5px rgb(239 68 68 / 0%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
+
 @font-face {
   font-family: Heebo;
   src: url("/fonts/heebo_variable.ttf") format("truetype");

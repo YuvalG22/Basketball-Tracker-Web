@@ -191,6 +191,7 @@ export const hebrew = {
   "Basketball court": "מגרש כדורסל",
   "LIVE": "בשידור חי",
   "Live games": "משחקים בשידור חי",
+  "On court": "על המגרש",
   "Live updates interrupted": "העדכונים החיים הופסקו",
   "Running": "פועל",
   "Paused": "מושהה",

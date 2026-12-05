@@ -929,3 +929,33 @@ test("live summary updates preserve the selected tab and allow zero-event games"
   assert.equal(container.querySelector('[role="tab"][aria-selected="true"]').textContent,'Play by Play');
   assert.match(container.textContent,/FINAL/);
 });
+
+test("live scoreboard clock follows confirmed controls and shots, and on-court dots follow substitutions", async () => {
+  const players = Array.from({length:6}, (_, index) => ({player_id:String(index+1),player_name:`Live Player ${index+1}`,defensive_rebounds:0,offensive_rebounds:0}));
+  let live = {...game,status:'LIVE',current_period:1,clock_sec_remaining:600,is_clock_running:false,
+    server_now:100000,last_recorder_contact_at:100000,received_at:Date.now()};
+  let lineupEvents = players.slice(0,5).map(player => ({player_id:player.player_id,type:'SUB_IN',period:1,clock_sec_remaining:600}));
+  const update = () => render('/src/components/GameDetails.jsx',{game:live,players,events:[],lineupEvents,teamStats:teamStatsFromEvents(live,[])},'live-indicators');
+  await update();
+  const clock = () => container.querySelector('.game-result .live-clock');
+  const activeNames = () => [...container.querySelectorAll('tbody button')].filter(button => button.querySelector('.live-dot')).map(button => button.querySelector('bdi').textContent);
+  assert.equal(clock().querySelector('.live-clock-time').textContent,'10:00');
+  assert.match(clock().textContent,/Paused/);
+  assert.ok(container.querySelector('.game-result').parentElement.querySelector('[title="LIVE"] .live-dot'));
+  assert.equal(activeNames().length,5);
+  for (const [remaining,running] of [[599,true],[575,false],[575,true],[562,true],[548,true]]) {
+    live = {...live,clock_sec_remaining:remaining,is_clock_running:running};
+    await update();
+    assert.equal(clock().querySelector('.live-clock-time').textContent,`${Math.floor(remaining/60)}:${String(remaining%60).padStart(2,'0')}`);
+    assert.match(clock().textContent,running ? /Running/ : /Paused/);
+  }
+  lineupEvents = [...lineupEvents,
+    {player_id:'1',type:'SUB_OUT',period:1,clock_sec_remaining:530,created_at:1},
+    {player_id:'6',type:'SUB_IN',period:1,clock_sec_remaining:530,created_at:2}];
+  await update();
+  assert.deepEqual(activeNames(),['Live Player 2','Live Player 3','Live Player 4','Live Player 5','Live Player 6']);
+  live = {...live,status:'FINISHED'};
+  await update();
+  assert.equal(container.querySelectorAll('.live-dot').length,0);
+  assert.equal(clock(),null);
+});
