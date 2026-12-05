@@ -28,10 +28,11 @@ test("seasons include current and legacy; filtering excludes deleted games and o
   assert.deepEqual(seasonGames([fixture,{...live,game_date_epoch:fixture.game_date_epoch+1}],"26/27").map(g=>g.id),["fixture","live"]);
   assert.deepEqual(completedGames(games).map(g=>g.id),["legacy"]);
 });
-test("current season defaults to scheduled and live games without result links or win badges", async () => {
+test("current season links live games while scheduled games have no result links or win badges", async () => {
   const html = await render("/games");
+  assert.match(html, /href="\/games\/live"/);
   assert.match(html, /Scheduled/); assert.match(html, /Live opponent/); assert.match(html, /26[/.]11[/.]2026/);
-  assert.match(html, /—/); assert.doesNotMatch(html, /Legacy opponent|href="\/games\/|aria-label="(?:Win|Loss|Draw)"/);
+  assert.match(html, /—/); assert.doesNotMatch(html, /Legacy opponent|href="\/games\/fixture"|aria-label="(?:Win|Loss|Draw)"/);
   assert.match(html, /value="26\/27" selected/);
 });
 test("URL selector restores legacy and all seasons; finished games keep summary links", async () => {

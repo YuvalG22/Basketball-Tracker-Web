@@ -12,7 +12,7 @@ export default function GamesPage() {
   const [params, setParams] = useSearchParams();
   const { data = [], isLoading, isError } = useQuery({
     queryKey: ["schedule-games"], queryFn: getScheduleGames,
-    staleTime: 60000, refetchOnMount: true, refetchOnWindowFocus: true, refetchOnReconnect: true,
+    refetchInterval: 3000, staleTime: 2000, refetchOnMount: true, refetchOnWindowFocus: true, refetchOnReconnect: true,
   });
   const seasons = availableSeasons(data);
   const requested = params.get("season");

@@ -113,7 +113,8 @@ test("game details preserve box score, assists, scoring progression and overtime
   for (const text of ["Box Score", "Play by Play", "Test Player", "Assist Player", "OT1", "FINAL", "1:30", "3/4", "1/2", "0/0"]) assert.ok(html.includes(text), text);
   assert.doesNotMatch(html, /NaN|undefined|ON COURT|LIVE/);
   const hidden = await renderPage("/src/pages/GameDetailsPage.jsx", "/games/:gameId", "/games/finished", ["game-details", "finished"], { ...data, game: { ...game, status: "LIVE" } });
-  assert.match(hidden, /Completed game not found/);
+  assert.match(hidden, /LIVE/);
+  assert.doesNotMatch(hidden, /Completed game not found/);
 });
 
 test("player and season pages preserve historical averages and shooting percentages", async () => {

@@ -1,3 +1,4 @@
+import { LiveClock } from "./LiveGames";
 import GameShotMap from "./GameShotMap";
 import { useId, useState } from "react";
 import TeamStats from "./TeamStats";
@@ -33,7 +34,7 @@ function GameStatsContent({
   const awayScore = game.is_home_game ? opponentScore : teamScore;
   const periodScores = getPeriodScores(events, game.is_home_game, game.quarters_count);
   return <section className="space-y-5">
-      <GameHeader game={game} homeTeamName={homeTeamName} awayTeamName={awayTeamName} homeScore={homeScore} awayScore={awayScore} periodScores={periodScores} momentumPoints={momentumPoints} />
+      <GameHeader game={game} homeTeamName={homeTeamName} awayTeamName={awayTeamName} homeScore={homeScore} awayScore={awayScore} periodScores={periodScores} momentumPoints={momentumPoints} events={events} />
       <div className="min-w-0">
         <div role="tablist" aria-label={t("Game statistics")} className="mb-4 flex gap-1 overflow-x-auto border-b border-line sm:gap-2" onKeyDown={event => {
           if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
@@ -47,7 +48,7 @@ function GameStatsContent({
           {tabs.map(([key, label]) => <button key={key} id={`${tabId}-${key}`} role="tab" aria-selected={activeTab === key} aria-controls={`${tabId}-${key}-panel`} tabIndex={activeTab === key ? 0 : -1} onClick={() => setActiveTab(key)} className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === key ? "border-accent text-accent" : "border-transparent text-muted"}`}>{t(label)}</button>)}
         </div>
         {tabs.map(([key]) => <div key={key} id={`${tabId}-${key}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${key}`} hidden={activeTab !== key} tabIndex={0}>
-          {key === "box" ? <BoxScore game={game} players={players} events={events} lineupEvents={lineupEvents} /> : key === "pbp" ? <PlayByPlay events={events} game={game} players={players} /> : key === "team" ? <TeamStats stats={teamStats} opponentName={game.opponent_name} game={game} events={events} /> : <GameShotMap shots={shots} opponentName={game.opponent_name} />}
+          {key === "box" ? <BoxScore game={game} players={players} events={events} lineupEvents={lineupEvents} shots={shots} /> : key === "pbp" ? <PlayByPlay events={events} game={game} players={players} /> : key === "team" ? <TeamStats stats={teamStats} opponentName={game.opponent_name} game={game} events={events} /> : <GameShotMap shots={shots} opponentName={game.opponent_name} />}
         </div>)}
       </div>
     </section>;
@@ -59,13 +60,14 @@ function GameHeader({
   homeScore,
   awayScore,
   periodScores,
-  momentumPoints
+  momentumPoints,
+  events = []
 }) {
   const { t } = usePreferences();
   const regulationPeriods = Number(game.quarters_count) || 4;
   return <div className="rounded-[20px] bg-surface p-4">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <div className="rounded-full bg-raised px-3 py-1 text-xs font-bold text-muted">{t("FINAL")}
+        <div className="rounded-full bg-raised px-3 py-1 text-xs font-bold text-muted">{t(game.status === "LIVE" ? "LIVE" : "FINAL")}
 
 
         </div>
@@ -91,7 +93,7 @@ function GameHeader({
             {awayScore} - {homeScore}
           </div>
 
-          <div className="mt-2 text-sm font-bold text-muted">{t("FINAL")}
+          <div className="mt-2 text-sm font-bold text-muted">{t(game.status === "LIVE" ? "LIVE" : "FINAL")}
 
 
           </div>
@@ -100,6 +102,7 @@ function GameHeader({
         <HeaderTeam name={homeTeamName} />
       </div>
       </div>
+      {game.status === "LIVE" && <><LiveClock game={game} /><p className="mt-2 text-sm text-muted">{t("Team fouls")}: {events.filter(e => Number(e.period) === Number(game.current_period) && ["PF", "TECH_PLAYER"].includes(e.type)).length} {"\u2013"} {events.filter(e => Number(e.period) === Number(game.current_period) && ["OPP_PF", "OPP_TECH_PLAYER"].includes(e.type)).length}</p></>}
       <div className="mt-4">
           <MomentumChart momentumPoints={momentumPoints} opponentName={game.opponent_name} periodLength={game.quarter_length_sec} regulationPeriods={regulationPeriods} recordedPeriods={periodScores.length} />
         </div>

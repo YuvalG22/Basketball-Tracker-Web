@@ -9,15 +9,15 @@ const columns = [["MIN", "seconds"], ["PTS", "points"], ["REB", "rebounds"], ["A
 const shot = (made, miss) => `${Number(made ?? 0)}/${Number(made ?? 0) + Number(miss ?? 0)}`;
 const statValue = (player, key) => key === "plusMinus" ? formatPlusMinus(player.plusMinus) : key === "seconds" ? formatMinutes(player.seconds) : key === "fg" ? shot(Number(player.two_made ?? 0) + Number(player.three_made ?? 0), Number(player.two_miss ?? 0) + Number(player.three_miss ?? 0)) : key === "three_made" ? shot(player.three_made, player.three_miss) : key === "ft_made" ? shot(player.ft_made, player.ft_miss) : player[key] ?? "—";
 const sum = (rows, key) => rows.length && rows.every(row => row[key] != null && Number.isFinite(Number(row[key]))) ? rows.reduce((total, row) => total + Number(row[key]), 0) : undefined;
-export default function BoxScore({ game, players, events, lineupEvents }) {
+export default function BoxScore({ game, players, events, lineupEvents, shots = [] }) {
   const { t, playerName, language } = usePreferences();
   const [selectedId, setSelectedId] = useState(null);
-  const histories = useQueries({ queries: players.map(player => ({ queryKey: ["player-details", String(player.player_id)], queryFn: () => getPlayerDetails(player.player_id), enabled: player.defensive_rebounds == null || player.offensive_rebounds == null || String(player.player_id) === selectedId })) });
+  const histories = useQueries({ queries: players.map(player => ({ queryKey: ["player-details", String(player.player_id)], queryFn: () => getPlayerDetails(player.player_id), enabled: game.status !== "LIVE" && (player.defensive_rebounds == null || player.offensive_rebounds == null || String(player.player_id) === selectedId) })) });
   const timing = calculatePlayingTime({ game, players, events, lineupEvents });
   const plusMinus = calculatePlusMinus({ game, players, events, lineupEvents });
   const rows = players.map((player, index) => {
     const history = histories[index].data?.games?.find(row => String(row.game_id) === String(game.id));
-    return { ...player, shots: history?.shots ?? [], periods: history?.periods ?? [], plusMinus: plusMinus[String(player.player_id)], defensive_rebounds: player.defensive_rebounds ?? history?.defensive_rebounds, offensive_rebounds: player.offensive_rebounds ?? history?.offensive_rebounds, seconds: timing.seconds[String(player.player_id)], fg: Number(player.two_made ?? 0) + Number(player.three_made ?? 0) };
+    return { ...player, shots: game.status === "LIVE" ? shots.filter(shot => String(shot.player_remote_id) === String(player.player_id)) : history?.shots ?? [], periods: history?.periods ?? [], plusMinus: plusMinus[String(player.player_id)], defensive_rebounds: player.defensive_rebounds ?? history?.defensive_rebounds, offensive_rebounds: player.offensive_rebounds ?? history?.offensive_rebounds, seconds: timing.seconds[String(player.player_id)], fg: Number(player.two_made ?? 0) + Number(player.three_made ?? 0) };
   });
   const selectedPlayer = rows.find(player => String(player.player_id) === selectedId);
   const starters = new Set(timing.starters ?? []);

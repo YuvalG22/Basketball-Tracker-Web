@@ -37,6 +37,6 @@ test("legacy API availability uses real events, shares the fallback feed, and ne
     assert.equal(feedRequests,2,"one failed request followed by one shared successful fallback");
     apiClient.defaults.adapter=async config=>({data:[{...games[0],has_events:false}],status:200,statusText:"OK",headers:{},config});
     assert.equal((await getGames())[0].has_events,false,"explicit server metadata remains authoritative");
-    assert.equal(canOpenSummary({status:"LIVE",has_events:true}),false);
+    assert.equal(canOpenSummary({status:"LIVE",has_events:true}),true);
   } finally { await vite.close(); }
 });

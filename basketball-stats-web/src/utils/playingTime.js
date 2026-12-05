@@ -35,7 +35,8 @@ export function calculatePlayingTime({ game, players = [], events = [], lineupEv
   const markers = events.filter(event => event.type === 'PERIOD_END' && valid(event));
   const periodEnds = new Map(markers.map(event => [Number(event.period), elapsed(event)]));
   const lastPeriod = Math.max(Number(game.quarters_count) || 4, ...events.map(event => Number(event.period) || 0), ...ordered.map(event => Number(event.period)));
-  const end = periodEnds.get(lastPeriod) ?? (ordered.some(event => Number(event.period) === lastPeriod && event.type === 'SUB_OUT' && Number(event.clock_sec_remaining) === 0) ? lastPeriod * length : null);
+  const liveEnd = game.status === "LIVE" ? (Number(game.current_period) - 1) * length + length - Number(game.clock_sec_remaining) : null;
+  const end = liveEnd ?? periodEnds.get(lastPeriod) ?? (ordered.some(event => Number(event.period) === lastPeriod && event.type === 'SUB_OUT' && Number(event.clock_sec_remaining) === 0) ? lastPeriod * length : null);
   function duration(start, finish) {
     let seconds = Math.max(0, finish - start);
     // A manually shortened period must not add time during the break.

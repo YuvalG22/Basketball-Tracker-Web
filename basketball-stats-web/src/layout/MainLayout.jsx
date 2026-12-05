@@ -1,3 +1,4 @@
+import LiveGames from "../components/LiveGames";
 import { usePreferences } from "../preferences/context";
 import { Outlet } from "react-router-dom";
 import BottomNav from "../navigation/BottomNav";
@@ -8,6 +9,7 @@ export default function MainLayout() {
         <header className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
           <p className="text-xs font-bold tracking-[0.15em] text-accent">{t("Afeka College Basketball")}</p>
         </header>
+        <LiveGames />
         <Outlet />
       </main>
 

@@ -49,9 +49,12 @@ export default function PlayByPlay({
             const scoringColor = opponent ? "play-score-opponent" : "play-score-afeka";
             const seconds = Math.max(0, Number(event.clock_sec_remaining) || 0);
             const assistName = playerName(assistingPlayer(event, players));
+            const points = event.type.endsWith("THREE_MADE") ? 3 : event.type.endsWith("TWO_MADE") ? 2 : 1;
             const action = <>
-                  <span className="font-semibold">{playerName(event.player_name) ?? teamName(opponent ? game.opponent_name : "Afeka")}</span>{" "}
-                  <span>{t(scoringAction(event.type))}</span>
+                  <span className="play-scorer-line">
+                    <span className="play-scorer" dir={language === "he" ? "rtl" : "ltr"}>{playerName(event.player_name) ?? teamName(opponent ? game.opponent_name : "Afeka")}</span>
+                    <span className={`play-points ${opponent ? "play-points-opponent" : ""}`} dir="ltr" aria-label={t(scoringAction(event.type))}>+{points}</span>
+                  </span>
                   <span className="play-assist">{assistName ? <>{t("Assist:")}{" "}<span className="font-medium">{assistName}</span></> : "\u00a0"}</span>
                 </>;
             return <tr key={event.id ?? index} data-team-side={homeSide ? t("home") : t("away")}>

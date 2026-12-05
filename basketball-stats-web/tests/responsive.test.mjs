@@ -40,7 +40,7 @@ const events = [
 ];
 // Existing component fixtures assert English labels explicitly.
 function renderInEnglish(element) {
-  root.render(React.createElement(PreferencesContext.Provider, { value: { language: "en", theme: "light" } }, element));
+  root.render(React.createElement(QueryClientProvider, { client: renderClient }, React.createElement(PreferencesContext.Provider, { value: { language: "en", theme: "light" } }, element)));
 }
 async function render(module, props, key = "one") {
   const { default: Component } = await vite.ssrLoadModule(module);
@@ -237,10 +237,11 @@ test("timeline filters periods and overtime and shows an empty period", async ()
   assert.ok(center.children[1].classList.contains("play-clock"));
   assert.match(center.children[1].textContent, /Q1.*8:20/);
   assert.equal(container.querySelector('[data-team-side="away"]').textContent.includes("First Player"), true);
-  assert.equal(container.querySelector('[data-team-side="home"]').textContent.includes("3 pointer"), true);
+  assert.equal(container.querySelector('[data-team-side="away"] .play-points').textContent, "+2");
+  assert.equal(container.querySelector('[data-team-side="home"] .play-points-opponent').textContent, "+3");
   await click(button("OT1"));
   assert.doesNotMatch(container.textContent, /First Player/);
-  assert.match(container.textContent, /3 pointer/);
+  assert.equal(container.querySelector('.play-points').textContent, "+3");
   assert.equal(button("OT1").getAttribute("aria-pressed"), "true");
   await click(button("Q2"));
   assert.match(container.textContent, /No scoring events recorded/);
@@ -351,7 +352,7 @@ test("hidden preference controls default to Hebrew and light despite saved prefe
   localStorage.setItem("basketball-language", "en");
   localStorage.setItem("basketball-theme", "system");
   window.matchMedia = () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} });
-  const app = key => React.createElement(Provider, { key }, React.createElement(MemoryRouter, { initialEntries: ["/games"] }, React.createElement(Layout)));
+  const app = key => React.createElement(QueryClientProvider, {client: renderClient}, React.createElement(Provider, { key }, React.createElement(MemoryRouter, { initialEntries: ["/games"] }, React.createElement(Layout))));
   try {
     window.eval(readFileSync(new URL('../public/preferences-init.js', import.meta.url), 'utf8'));
     assert.equal(document.documentElement.lang, "he");
@@ -911,4 +912,20 @@ test("game shot map combines player shots, filters makes and misses, and normali
   await click(button("Misses"));assert.equal(count(),0);
   await render("/src/components/GameShotMap.jsx", {shots:[],opponentName:"Visitors"},"no-locations");
   assert.match(container.textContent,/No shot locations recorded/);
+});
+
+
+test("live summary updates preserve the selected tab and allow zero-event games", async () => {
+  const live = {...game, status:'LIVE', current_period:1, clock_sec_remaining:600,
+    is_clock_running:false, server_now:100000, last_recorder_contact_at:100000, received_at:Date.now()};
+  const props = {game:live,players:[],events:[],lineupEvents:[],shots:[],teamStats:teamStatsFromEvents(live,[])};
+  await render('/src/components/GameDetails.jsx',props,'live-update');
+  assert.match(container.textContent,/LIVE/);
+  await click([...container.querySelectorAll('[role="tab"]')].find(node=>node.textContent==='Play by Play'));
+  await render('/src/components/GameDetails.jsx',{...props,game:{...live,team_score:2},events:[events[1]]},'live-update');
+  assert.equal(container.querySelector('[role="tab"][aria-selected="true"]').textContent,'Play by Play');
+  assert.match(container.textContent,/First Player/);
+  await render('/src/components/GameDetails.jsx',{...props,game:{...live,status:'FINISHED',team_score:2},events:[events[1]]},'live-update');
+  assert.equal(container.querySelector('[role="tab"][aria-selected="true"]').textContent,'Play by Play');
+  assert.match(container.textContent,/FINAL/);
 });

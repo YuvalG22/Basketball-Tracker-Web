@@ -33,6 +33,7 @@ export async function getGames() {
 export async function getGameDetails(gameId) {
   const response = await apiClient.get(`/games/${gameId}`);
   const data = response.data;
+  if (data?.game?.status === "LIVE") data.game.received_at = Date.now();
   if (!data?.game) return data;
   if (typeof data.game.has_events === "boolean" && data.teamStats && Array.isArray(data.shots)) return data;
   const events = await getLegacyEvents();

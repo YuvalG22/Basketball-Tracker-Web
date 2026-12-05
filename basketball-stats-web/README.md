@@ -1,5 +1,35 @@
 # React + Vite
 
+## Live game feed
+
+The homepage and site banner discover live games through `GET /games/live`.
+The existing `/games/:gameId` page polls game details every three seconds while
+LIVE, retaining its selected tab and filters. FINISHED games stop polling.
+Recorder heartbeats arrive every five seconds; 15 seconds without contact marks
+the feed interrupted and freezes the clock at the latest confirmed value.
+
+Release order:
+
+1. Deploy the API first. Its normal startup applies the additive `live_clock` and
+   `last_recorder_contact_at` database migration before accepting traffic.
+2. Build and install the updated Android app on the recording tablet.
+3. Deploy the web build (`npm run build`). No hosting or subscription changes
+   are required by the code. The recorder screen should remain open and awake.
+4. Verify a game from a second device: start, score, pause/resume, disconnect,
+   reconnect, correct a score, and finish. Confirm matching final totals.
+
+The new tablet calls `POST /games/:gameId/heartbeat` with `period`, `remaining`,
+`running`, and `clientRevision`. The API accepts heartbeats only for an existing
+LIVE game at the matching uploaded revision. Public clocks use a server timestamp
+and local elapsed time rather than assuming matching browser/tablet wall clocks.
+Public summaries use a consistent transaction and a bounded one-second cache
+invalidated after API transactions. This version targets one API process and
+up to 15 viewers, with anonymous viewing and no authorization layer.
+
+Validation: run `npm test` here; run `npm test` and `npm run test:postgres` in the
+API project; run `gradlew.bat :app:testDebugUnitTest` in the Android project.
+PostgreSQL integration tests use temporary tables and roll back their changes.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:
