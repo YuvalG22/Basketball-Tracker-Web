@@ -17,7 +17,7 @@ export function LiveClock({ game }) {
   const { t } = usePreferences();
   const [localNow, tick] = useState(() => Date.now());
   useEffect(() => { const id = setInterval(() => tick(Date.now()), 1000); return () => clearInterval(id); }, []);
-  // Advance from the server timestamp using local elapsed time, not browser wall-clock alignment.
+  // This timer checks feed health only; game time changes with confirmed snapshots.
   const now = Number(game.server_now || localNow) + Math.max(0, localNow - Number(game.received_at || localNow));
   const clock = liveClock(game, now);
   return <div className="mt-2 text-sm font-semibold">

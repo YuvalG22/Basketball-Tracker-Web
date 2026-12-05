@@ -6,7 +6,8 @@ The homepage and site banner discover live games through `GET /games/live`.
 The existing `/games/:gameId` page polls game details every three seconds while
 LIVE, retaining its selected tab and filters. FINISHED games stop polling.
 Recorder heartbeats arrive every five seconds; 15 seconds without contact marks
-the feed interrupted and freezes the clock at the latest confirmed value.
+the feed interrupted. Game time stays fixed between baskets and clock controls;
+heartbeats alone refresh connection health without moving the displayed time.
 
 Release order:
 
@@ -19,9 +20,10 @@ Release order:
    reconnect, correct a score, and finish. Confirm matching final totals.
 
 The new tablet calls `POST /games/:gameId/heartbeat` with `period`, `remaining`,
-`running`, and `clientRevision`. The API accepts heartbeats only for an existing
-LIVE game at the matching uploaded revision. Public clocks use a server timestamp
-and local elapsed time rather than assuming matching browser/tablet wall clocks.
+`running`, `clientRevision`, and optional `publishClock` (for explicit clock controls).
+The API accepts heartbeats only for an existing
+LIVE game at the matching uploaded revision. Public clocks display confirmed game
+time without estimating a ticking countdown.
 Public summaries use a consistent transaction and a bounded one-second cache
 invalidated after API transactions. This version targets one API process and
 up to 15 viewers, with anonymous viewing and no authorization layer.
