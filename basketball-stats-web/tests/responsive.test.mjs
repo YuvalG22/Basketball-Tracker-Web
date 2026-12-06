@@ -353,7 +353,7 @@ test("momentum labels show countdown clocks, period boundaries and overtime", ()
 });
 
 
-test("hidden preference controls default to Hebrew and light despite saved preferences", async () => {
+test("theme selector switches light and dark, restores the saved choice, and keeps Hebrew", async () => {
   const { MemoryRouter } = await import("react-router-dom");
   const { default: Provider } = await vite.ssrLoadModule("/src/preferences/PreferencesProvider.jsx");
   const { default: Layout } = await vite.ssrLoadModule("/src/layout/MainLayout.jsx");
@@ -375,9 +375,21 @@ test("hidden preference controls default to Hebrew and light despite saved prefe
     assert.match(container.textContent, /משחקים/);
     assert.equal(container.querySelectorAll("select").length, 0);
     assert.equal(container.querySelector('[aria-current="page"]').getAttribute("href"), "/games");
+    const themeButton = label => [...container.querySelectorAll('[role="group"] button')].find(button => button.textContent.trim() === label);
+    assert.equal(themeButton("בהיר").getAttribute("aria-pressed"), "true");
+    await click(themeButton("כהה"));
+    assert.equal(document.documentElement.dataset.theme, "dark");
+    assert.equal(localStorage.getItem("basketball-theme"), "dark");
+    assert.equal(themeButton("כהה").getAttribute("aria-pressed"), "true");
+    window.eval(readFileSync(new URL('../public/preferences-init.js', import.meta.url), 'utf8'));
+    assert.equal(document.documentElement.dataset.theme, "dark");
     await act(async () => root.render(app("remount")));
     assert.equal(document.documentElement.lang, "he");
+    assert.equal(document.documentElement.dataset.theme, "dark");
+    assert.equal(themeButton("כהה").getAttribute("aria-pressed"), "true");
+    await click(themeButton("בהיר"));
     assert.equal(document.documentElement.dataset.theme, "light");
+    assert.equal(localStorage.getItem("basketball-theme"), "light");
   } finally { await act(async () => root.render(null)); localStorage.clear(); delete globalThis.localStorage; }
 });
 

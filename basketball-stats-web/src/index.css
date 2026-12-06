@@ -145,15 +145,15 @@ button:not(:disabled), a {
 :root { color-scheme: light; }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-background: #090909;
-  --color-surface: #141414;
-  --color-raised: #202020;
-  --color-box-score-stripe: #172A3D;
-  --color-box-score-section: #101F32;
-  --color-line: #363636;
-  --color-ink: #f2f2f2;
-  --color-muted: #adadad;
-  --color-accent: #c4c4c4;
+  --color-background: #090B0A;
+  --color-surface: #121613;
+  --color-raised: #1B221D;
+  --color-box-score-stripe: #151C17;
+  --color-box-score-section: #22362A;
+  --color-line: #2A352D;
+  --color-ink: #FAFCFA;
+  --color-muted: #A5B2A8;
+  --color-accent: #69D68A;
   --color-orange: #e5a362;
   --color-success: #147b4c;
   --color-danger: #b82d48;
@@ -168,6 +168,7 @@ select { max-width: 100%; }
 .play-score, .tabular-nums { direction: ltr; unicode-bidi: isolate; }
 .recharts-wrapper { direction: ltr; }
 [data-theme="dark"] .bg-accent.text-white { color: var(--color-background); }
+[data-theme="dark"] .team-logo-unframed img { filter: brightness(0) invert(1); }
 .stats-card-dialog {
   inset: 0;
   margin: auto;
@@ -240,7 +241,7 @@ select { max-width: 100%; }
 @media (min-width: 640px) { .shooting-donut { width: 88px; height: 88px; } .shooting-donut-label { font-size: 15px; } }
 
 .box-score-points { color: #165ddb; }
-[data-theme="dark"] .box-score-points { color: #8cbaff; }
+[data-theme="dark"] .box-score-points { color: var(--color-accent); }
 
 .play-by-play > header {
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--play-home) 12%, transparent), transparent 46%), linear-gradient(270deg, color-mix(in srgb, var(--play-away) 12%, transparent), transparent 46%);

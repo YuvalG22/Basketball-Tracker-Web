@@ -5,7 +5,12 @@ export default function PreferencesProvider({
   children
 }) {
   const [language, setLanguage] = useState("he");
-  const [theme, setTheme] = useState("light");
+  const [theme, setTheme] = useState(() => {
+    try {
+      const saved = localStorage.getItem("basketball-theme");
+      return saved === "dark" ? "dark" : "light";
+    } catch { return "light"; }
+  });
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "he" ? "rtl" : "ltr";
@@ -15,16 +20,10 @@ export default function PreferencesProvider({
     } catch {/* Storage is optional. */}
   }, [language]);
   useEffect(() => {
-    const media = window.matchMedia?.("(prefers-color-scheme: dark)");
-    const apply = () => {
-      document.documentElement.dataset.theme = theme === "system" ? media?.matches ? "dark" : "light" : theme;
-    };
-    apply();
-    media?.addEventListener("change", apply);
+    document.documentElement.dataset.theme = theme;
     try {
       localStorage.setItem("basketball-theme", theme);
     } catch {/* Storage is optional. */}
-    return () => media?.removeEventListener("change", apply);
   }, [theme]);
   return <PreferencesContext.Provider value={{
     language,
