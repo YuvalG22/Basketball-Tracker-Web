@@ -89,7 +89,7 @@ function GameHeader({
         <HeaderTeam name={awayTeamName} />
 
         <div className="text-center">
-          <div dir="ltr" className="whitespace-nowrap text-2xl font-black tracking-tight text-ink sm:text-4xl">
+          <div dir="ltr" className={`whitespace-nowrap text-2xl font-black tracking-tight sm:text-4xl ${game.status === "LIVE" ? "text-[#E23A3A]" : "text-ink"}`}>
 
             {awayScore} - {homeScore}
           </div>
@@ -102,7 +102,7 @@ function GameHeader({
       </div>
       {game.status === "LIVE" && <p className="mt-2 text-sm text-muted">{t("Team fouls")}: {events.filter(e => Number(e.period) === Number(game.current_period) && ["PF", "TECH_PLAYER"].includes(e.type)).length} {"\u2013"} {events.filter(e => Number(e.period) === Number(game.current_period) && ["OPP_PF", "OPP_TECH_PLAYER"].includes(e.type)).length}</p>}
       <div className="mt-4">
-          <MomentumChart momentumPoints={momentumPoints} opponentName={game.opponent_name} periodLength={game.quarter_length_sec} regulationPeriods={regulationPeriods} recordedPeriods={periodScores.length} />
+          <MomentumChart momentumPoints={momentumPoints} opponentName={game.opponent_name} periodLength={game.quarter_length_sec} regulationPeriods={regulationPeriods} recordedPeriods={periodScores.length} game={game} />
         </div>
       <QuarterScores periodScores={periodScores} regulationPeriods={regulationPeriods} homeTeamName={homeTeamName} awayTeamName={awayTeamName} />
     </div>;

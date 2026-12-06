@@ -112,10 +112,11 @@ button:not(:disabled), a {
 .play-table tbody tr:last-child td { border-bottom: 0; }
 .play-table .play-clock { display: block; margin-top: 5px; color: var(--color-muted); font-size: 13px; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .play-table .play-score { text-align: center; white-space: nowrap; font-weight: 700; font-size: 16px; font-variant-numeric: tabular-nums; }
-.play-table .play-home { text-align: right; }
-.play-table .play-away, .play-table .play-away-heading { text-align: left; }
+.play-table .play-home, .play-table .play-home-heading { text-align: left; }
+.play-table .play-away, .play-table .play-away-heading { text-align: right; }
 .play-scorer-line { display: inline-flex; max-width: 100%; align-items: center; gap: 6px; vertical-align: middle; }
 .play-away .play-scorer-line { direction: ltr; }
+.play-home .play-scorer-line { direction: rtl; }
 .play-scorer { min-width: 0; font-size: 18px; font-weight: 700; vertical-align: middle; }
 .play-points { display: inline-flex; flex-shrink: 0; width: 32px; height: 32px; align-items: center; justify-content: center; border-radius: 8px; background: var(--momentum-team); color: #fff; font-size: 16px; font-weight: 800; vertical-align: middle; white-space: nowrap; }
 .play-points-opponent { background: var(--momentum-opponent); }

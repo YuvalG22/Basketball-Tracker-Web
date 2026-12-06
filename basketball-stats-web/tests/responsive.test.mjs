@@ -116,12 +116,19 @@ test("play by play includes made shots for both teams and excludes every non-sco
   assert.equal(container.querySelector('table'),null);
 });
 
-test("league route shows ten initial teams and a fifth navigation tab in both languages", async () => {
+test("league route matches the supplied standings and scoring totals in both languages", async () => {
   const { MemoryRouter } = await import('react-router-dom');
   const { default: App } = await vite.ssrLoadModule('/src/App.jsx');
   const { PreferencesContext } = await vite.ssrLoadModule('/src/preferences/context.js');
   const { leagueStandings } = await vite.ssrLoadModule('/src/data/leagueStandings.js');
-  const hebrewTeams = ['אוניברסיטת רייכמן', 'המסלול האקדמי המכללה למינהל', 'אוניברסיטת תל-אביב', 'מכללת אפקה', 'מכון טכנולוגי חולון', 'אגודת הסטודנטים אריאל', 'המרכז האקדמי לוינסקי וינגייט', 'שנקר', 'אוניברסיטת בר אילן', 'המכללה האקדמית להנדסה עש סמי שמעון אשדוד'];
+  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'אגודת הסטודנטים אריאל', 'המסלול האקדמי המכללה למינהל', 'אוניברסיטת תל-אביב', 'שנקר', 'אוניברסיטת בר אילן', 'המרכז האקדמי לוינסקי וינגייט', 'מכון טכנולוגי חולון', 'המכללה האקדמית להנדסה עש סמי שמעון אשדוד'];
+  const records = [
+    [2, 2, 0, 141, 124, 4], [2, 1, 1, 92, 89, 3],
+    [1, 1, 0, 78, 45, 2], [1, 1, 0, 75, 56, 2],
+    [1, 1, 0, 89, 72, 2], [1, 1, 0, 69, 58, 2],
+    [2, 0, 2, 124, 145, 2], [2, 0, 2, 101, 149, 2],
+    [1, 0, 1, 58, 69, 1], [1, 0, 1, 0, 20, 0],
+  ];
   try {
     for (const language of ['en', 'he']) {
       await act(async () => renderInEnglish(React.createElement(PreferencesContext.Provider, { value: { language, theme: 'light' } },
@@ -133,7 +140,9 @@ test("league route shows ten initial teams and a fifth navigation tab in both la
       assert.deepEqual(rows.map(row => row.querySelector('th').textContent), language === 'he' ? hebrewTeams : leagueStandings.map(team => team.nameEn));
       rows.forEach((row, index) => {
         assert.equal(row.cells[0].textContent, String(index + 1));
-        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), ['0', '0', '0', '0', '0']);
+        const [played, wins, losses, pointsFor, pointsAgainst, points] = records[index];
+        const scoring = language === 'he' ? `${pointsAgainst}:${pointsFor}` : `${pointsFor}:${pointsAgainst}`;
+        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), scoring, String(points)]);
       });
       assert.equal(container.querySelectorAll('tbody img').length, 10);
       assert.equal(container.querySelectorAll('tbody svg[role="img"]').length, 0);
@@ -226,6 +235,7 @@ test("timeline filters periods and overtime and shows an empty period", async ()
   assert.match(container.textContent, /First Player/);
   assert.match(container.textContent, /Assist: Assistant/);
   assert.ok(container.querySelector("table.play-table"));
+  assert.equal(container.querySelector("table.play-table").dir, "rtl");
   assert.deepEqual([...container.querySelectorAll("thead th")].map(cell => cell.textContent), [game.opponent_name, "", "Afeka College"]);
   assert.equal(container.querySelector(".play-card"), null);
   assert.equal(container.querySelector("img"), null);
@@ -855,8 +865,8 @@ test("summary team tab compares largest leads and scoring runs and marks incompl
   const panel = container.querySelector('[role="tabpanel"]:not([hidden])');
   const lead = panel.querySelector('[data-stat="largest_lead"]');
   const run = panel.querySelector('[data-stat="max_scoring_run"]');
-  assert.deepEqual([...lead.querySelectorAll('span[dir="ltr"]')].map(node => node.textContent),['2','3']);
-  assert.deepEqual([...run.querySelectorAll('span[dir="ltr"]')].map(node => node.textContent),['5','4']);
+  assert.deepEqual([...lead.querySelectorAll('span[dir="ltr"]')].map(node => node.textContent),['3','2']);
+  assert.deepEqual([...run.querySelectorAll('span[dir="ltr"]')].map(node => node.textContent),['4','5']);
   assert.match(lead.textContent,/Largest lead/);
   assert.match(run.textContent,/Most points in a row/);
   assert.ok(lead.querySelector('[aria-hidden="true"]'));
@@ -873,15 +883,15 @@ test("summary team tab compares largest leads and scoring runs and marks incompl
   assert.match(container.querySelector('[data-stat="max_scoring_run"]').textContent,/רצף נקודות מרבי/);
 });
 
-test("team stats show comparison bars only for available pairs and preserve recorded zero", async () => {
+test("team stats display zero counts and preserve unavailable shooting attempts", async () => {
   await render("/src/components/TeamStats.jsx", {opponentName:"Visitors",stats:{afeka:{points:60,assists:3,rebounds:0,two:{made:5,attempts:10,percentage:50}},opponent:{points:50,assists:2,rebounds:null,two:{made:4,attempts:null,percentage:null}}}});
   assert.equal(container.querySelector('[data-stat="points"]'),null);
   const comparison=container.querySelector('[data-stat="assists"]');
   assert.equal(comparison.querySelectorAll('[aria-hidden="true"] span').length,2);
   const rebounds=container.querySelector('[data-stat="rebounds"]');
-  assert.match(rebounds.textContent,/0/); assert.match(rebounds.textContent,/—/);
-  assert.equal(rebounds.querySelector('[aria-hidden="true"]'),null);
-  assert.equal(rebounds.querySelector('[title="Not recorded"]').textContent,"—");
+  assert.deepEqual([...rebounds.querySelectorAll('span[dir="ltr"]')].map(node => node.textContent), ['0', '0']);
+  assert.ok(rebounds.querySelector('[aria-hidden="true"]'));
+  assert.equal(rebounds.querySelector('[title="Not recorded"]'),null);
   const shooting = container.querySelector('[data-stat="two"]');
   assert.match(shooting.textContent,/5\/10/);
   assert.match(shooting.textContent,/4\/—/);

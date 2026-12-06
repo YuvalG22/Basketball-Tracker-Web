@@ -36,6 +36,32 @@ test("chart includes non-scoring overtime periods and rounds symmetric lead limi
   assert.equal(prepareMomentumChart(buildMomentumPoints([])).hasScores, false);
 });
 
+test("live momentum ends at the confirmed game clock and leaves future time unplotted", () => {
+  const points = buildMomentumPoints([
+    { type: "TWO_MADE", period: 1, clock_sec_remaining: 500 },
+    { type: "OPP_THREE_MADE", period: 2, clock_sec_remaining: 500 },
+  ]);
+  const game = { status: "LIVE", current_period: 2, clock_sec_remaining: 300, is_clock_running: false };
+  const chart = prepareMomentumChart(points, 600, 4, 4, game);
+  assert.equal(chart.duration, 2400);
+  assert.deepEqual(chart.data.map(point => [point.gameSecond, point.scoreDiff]), [[0, 0], [100, 2], [700, -1], [900, -1]]);
+  assert.equal(prepareMomentumChart(points, 600, 4, 4, { ...game, is_clock_running: true }).data.at(-1).gameSecond, 900);
+  assert.equal(prepareMomentumChart(points, 600, 4, 4, { ...game, clock_sec_remaining: 240 }).data.at(-1).gameSecond, 960);
+  assert.equal(prepareMomentumChart(points, 600, 4, 4, { ...game, status: "FINISHED" }).data.at(-1).gameSecond, 2400);
+  const rewound = prepareMomentumChart(points, 600, 4, 4, { ...game, current_period: 1, clock_sec_remaining: 400 });
+  assert.deepEqual(rewound.data.map(point => [point.gameSecond, point.scoreDiff]), [[0, 0], [100, 2], [200, 2]]);
+});
+
+test("live momentum follows period boundaries and scoreless overtime", () => {
+  const points = buildMomentumPoints([{ type: "TWO_MADE", period: 1, clock_sec_remaining: 500 }]);
+  for (const [period, remaining, end] of [[1, 0, 600], [2, 600, 600], [5, 300, 2700], [5, 0, 3000]]) {
+    const chart = prepareMomentumChart(points, 600, 4, 4, { status: "LIVE", current_period: period, clock_sec_remaining: remaining });
+    assert.equal(chart.data.at(-1).gameSecond, end);
+    assert.equal(chart.periods, Math.max(4, period));
+    assert.equal(chart.data.at(-1).scoreDiff, 2);
+  }
+});
+
 test("old and new college aliases share canonical localized names and the same logo identity", () => {
   for (const alias of ["Afeka", "Afeka College", "אפקה", "מכללת אפקה", "Afeka – Tel Aviv Academic College of Engineering"]) {
     assert.equal(findTeam(alias).id, "afeka");

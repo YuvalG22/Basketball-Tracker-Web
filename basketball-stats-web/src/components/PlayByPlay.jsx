@@ -24,7 +24,7 @@ export default function PlayByPlay({
   }}>
       <header className="border-b border-line p-4">
         <h2 className="text-xl font-bold">{t("Play by Play")}</h2>
-        <p className="mt-1 text-xs text-muted">{t("Scores shown as home \u2013 away")}</p>
+        <p className="mt-1 text-xs text-muted">{t("Home team on the right, away team on the left")}</p>
         <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label={t("Filter by period")}>
           {["all", ...periods].map(value => <button key={value} aria-pressed={period === value} onClick={() => setPeriod(value)} className={`min-h-11 border-b-2 px-3 text-sm font-semibold ${period === value ? "border-accent text-accent" : "border-transparent text-muted"}`}>
               {value === "all" ? t("All periods") : t(periodLabel(value, regulation))}
@@ -32,8 +32,8 @@ export default function PlayByPlay({
         </div>
       </header>
       <div className="play-list" role="region" aria-label={t("Recorded plays")} tabIndex={0}>
-        {visible.length === 0 ? <p className="p-4 text-sm text-muted">{t("No scoring events recorded for this period.")}</p> : <table className="play-table" dir="ltr">
-            <caption className="sr-only">{t("Recorded plays, home team on the left and away team on the right")}</caption>
+        {visible.length === 0 ? <p className="p-4 text-sm text-muted">{t("No scoring events recorded for this period.")}</p> : <table className="play-table" dir="rtl">
+            <caption className="sr-only">{t("Recorded plays, home team on the right and away team on the left")}</caption>
             <colgroup><col /><col className="play-score-column" /><col /></colgroup>
             <thead><tr>
               <th scope="col" className="play-home-heading">{teamName(game.is_home_game ? "Afeka" : game.opponent_name)}</th>
@@ -57,10 +57,10 @@ export default function PlayByPlay({
                   </span>
                   <span className="play-assist">{assistName ? <>{t("Assist:")}{" "}<span className="font-medium">{assistName}</span></> : "\u00a0"}</span>
                 </>;
-            return <tr key={event.id ?? index} data-team-side={homeSide ? t("home") : t("away")}>
+            return <tr key={event.id ?? index} data-team-side={homeSide ? "home" : "away"}>
                     <td className={`play-home ${homeSide ? "play-active" : ""}`} dir={language === "he" ? "rtl" : "ltr"}>{homeSide ? action : null}</td>
                     <td className="play-score">
-                      <span aria-label={t("Score")}>{scores.length === 2 ? <><span className={homeSide ? scoringColor : undefined}>{scores[0]}</span>{" \u2013 "}<span className={!homeSide ? scoringColor : undefined}>{scores[1]}</span></> : scores[0]}</span>
+                      <span dir="rtl" className="inline-flex items-center gap-1" aria-label={t("Score")}>{scores.length === 2 ? <><span dir="ltr" className={homeSide ? scoringColor : undefined}>{scores[0]}</span>{" \u2013 "}<span dir="ltr" className={!homeSide ? scoringColor : undefined}>{scores[1]}</span></> : scores[0]}</span>
                       <span className="play-clock">{t(label)} · {Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</span>
                     </td>
                     <td className={`play-away ${!homeSide ? "play-active" : ""}`} dir={language === "he" ? "rtl" : "ltr"}>{!homeSide ? action : null}</td>

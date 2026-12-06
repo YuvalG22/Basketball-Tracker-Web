@@ -3,12 +3,12 @@ import { Area, AreaChart, ReferenceArea, ReferenceLine, ResponsiveContainer, XAx
 import { usePreferences } from "../preferences/context";
 import { prepareMomentumChart } from "../utils/momentumChart";
 
-export default function MomentumChart({ momentumPoints, opponentName, periodLength = 600, regulationPeriods = 4, recordedPeriods = 0 }) {
+export default function MomentumChart({ momentumPoints, opponentName, periodLength = 600, regulationPeriods = 4, recordedPeriods = 0, game = null }) {
   const { t, teamName } = usePreferences();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [chartHeight, setChartHeight] = useState(128);
   const fillId = `${id}-momentum-fill`;
-  const { data, duration, periods, limit, length, hasScores } = prepareMomentumChart(momentumPoints, periodLength, regulationPeriods, recordedPeriods);
+  const { data, duration, periods, limit, length, hasScores } = prepareMomentumChart(momentumPoints, periodLength, regulationPeriods, recordedPeriods, game);
   const periodLabels = Array.from({ length: periods }, (_, index) => ({
     boundary: (index + 1) * length,
     label: t(index < regulationPeriods ? `Q${index + 1}` : `OT${index + 1 - regulationPeriods}`),

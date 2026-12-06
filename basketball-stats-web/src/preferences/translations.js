@@ -65,6 +65,7 @@ export const hebrew = {
   Wins: "ניצחונות",
   Losses: "הפסדים",
   "Point difference": "הפרש נקודות",
+  "Points for / against": "נקודות זכות / חובה",
   "League points": "נקודות ליגה",
   "League standings, scroll for more statistics":
     "טבלת הליגה, גללו לעוד נתונים",
@@ -198,13 +199,13 @@ export const hebrew = {
   "Team fouls": "עבירות קבוצתיות",
   "Play by Play": "מהלך המשחק",
   "Play by Play timeline": "ציר מהלך המשחק",
-  "Scores shown as home – away": "התוצאה מוצגת משמאל לימין: בית – חוץ",
+  "Home team on the right, away team on the left": "הקבוצה הביתית מימין וקבוצת החוץ משמאל",
   "Filter by period": "סינון לפי רבע",
   "All periods": "כל הרבעים",
   "Recorded plays": "מהלכים שנרשמו",
   "No recorded events for this period.": "אין מהלכים רשומים ברבע זה.",
-  "Recorded plays, home team on the left and away team on the right":
-    "מהלכים: הקבוצה הביתית משמאל וקבוצת החוץ מימין",
+  "Recorded plays, home team on the right and away team on the left":
+    "מהלכים: הקבוצה הביתית מימין וקבוצת החוץ משמאל",
   "Score / Time": "תוצאה / זמן",
   Score: "תוצאה",
   START: "תחילת",
