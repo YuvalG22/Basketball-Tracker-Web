@@ -1,0 +1,53 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { JSDOM } from "jsdom";
+import { createServer } from "vite";
+
+test("live court follows arriving shots, corrected events, current clock and completion",async()=>{
+  const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost',pretendToBeVisual:true});
+  globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
+  let reduce=false;window.matchMedia=()=>({matches:reduce,addEventListener(){},removeEventListener(){}});
+  const vite=await createServer({server:{middlewareMode:true,hmr:false},appType:'custom'});
+  const root=createRoot(document.getElementById('root'));
+  try{
+    const {default:LiveCourt}=await vite.ssrLoadModule('/src/components/LiveCourt.jsx');
+    const {PreferencesContext}=await vite.ssrLoadModule('/src/preferences/context.js');
+    const game={id:'live',status:'LIVE',current_period:1,clock_sec_remaining:550,server_now:Date.now(),last_recorder_contact_at:Date.now(),received_at:Date.now(),team_score:2,opponent_score:0,opponent_name:'Visitors'};
+    const base=[{id:'a',type:'REB_DEF',period:1,clock_sec_remaining:570}];
+    const render=async(events,extra={},feedError=false)=>act(async()=>root.render(React.createElement(PreferencesContext.Provider,{value:{language:'en'}},React.createElement(LiveCourt,{game:{...game,...extra},events,feedError}))));
+    await render(base);assert.match(document.querySelector('.live-court-court-callout').textContent,/Possession/);
+    assert.equal(document.querySelector('animateMotion'),null);
+    assert.equal(document.querySelectorAll('button').length,2,'no replay controls');
+    const shot={id:'b',type:'TWO_MISS',period:1,clock_sec_remaining:550,shot_x:3,shot_y:5};
+    await render([...base,shot]);assert.ok(document.querySelector('animateMotion'));assert.ok(document.querySelector('.live-shot-arc'));
+    assert.match(document.querySelector('.live-shot-result').textContent,/MISSED/);
+    assert.match(document.querySelector('.live-court-court-callout').textContent,/Possession unknown/);
+    const ball=document.querySelector('.live-court-recorded-ball');await render([...base,shot]);assert.equal(document.querySelector('.live-court-recorded-ball'),ball);
+    await render(base);assert.equal(document.querySelector('animateMotion'),null);
+    const staleShot={...shot,id:'stale-heartbeat',type:'TWO_MADE'};
+    await render([...base,staleShot],{last_recorder_contact_at:Date.now()-60000});
+    assert.match(document.body.textContent,/Live updates interrupted/);
+    assert.ok(document.querySelector('animateMotion'),'fresh events animate despite an old recorder heartbeat');
+    assert.match(document.querySelector('.live-court-court-callout').textContent,/VisitorsPossession/);
+    const staleBall=document.querySelector('.live-court-recorded-ball');
+    await render([...base,staleShot]);
+    assert.equal(document.querySelector('.live-court-recorded-ball'),staleBall,'heartbeat recovery must not cancel a valid shot');
+    await render(base);
+    reduce=true;await render([...base,{...shot,id:'c',type:'TWO_MADE'}],{team_score:4,clock_sec_remaining:530});
+    assert.equal(document.querySelector('animateMotion'),null);assert.ok(document.querySelector('.live-shot-arc'));assert.match(document.querySelector('.live-court-time-pill').textContent,/8:50/);
+    assert.match(document.querySelector('.live-court-scoreboard').textContent,/4 : 0/);
+    await render(undefined);assert.match(document.body.textContent,/Live visualization unavailable/);
+    await render([...base,shot]);assert.equal(document.querySelector('animateMotion'),null,'recovering missing data synchronizes history');
+    await render([...base,shot],{},true);assert.match(document.body.textContent,/Live updates interrupted/);
+    await render([...base,shot,{...shot,id:'reconnected'}]);assert.equal(document.querySelector('.live-shot-result'),null,'reconnecting does not animate missed history');
+    const {default:GameDetails}=await vite.ssrLoadModule('/src/components/GameDetails.jsx');
+    const {QueryClient,QueryClientProvider}=await import('@tanstack/react-query');
+    const client=new QueryClient();
+    const details=async status=>act(async()=>root.render(React.createElement(QueryClientProvider,{client},React.createElement(PreferencesContext.Provider,{value:{language:'en'}},React.createElement(GameDetails,{game:{...game,status},liveEvents:base,events:[],players:[],lineupEvents:[]})))));
+    await details('LIVE');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Live court');
+    await details('FINISHED');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Box Score');assert.equal(document.querySelector('.live-court'),null);
+    client.clear();
+  }finally{await act(async()=>root.unmount());await vite.close();dom.window.close();}
+});

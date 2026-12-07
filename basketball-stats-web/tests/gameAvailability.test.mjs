@@ -1,6 +1,56 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { createServer } from "vite";
+import { buildCourtFrames } from "../src/utils/liveCourt.js";
+import { updateLiveFeed } from "../src/utils/liveCourtFeed.js";
+
+test("live details fetch fresh complete events from older servers even when all statistics metadata exists", async () => {
+  const vite = await createServer({server:{middlewareMode:true,hmr:false},appType:"custom"});
+  try {
+    const {apiClient} = await vite.ssrLoadModule("/src/api/apiClient.js");
+    const {getGameDetails} = await vite.ssrLoadModule("/src/api/gamesApi.js");
+    const game={id:"live",status:"LIVE",has_events:true,team_score:0,opponent_score:0};
+    let log=[{id:"r",game_remote_id:"live",type:"REB_DEF",period:1,clock_sec_remaining:580}];
+    let feedRequests=0,fail=false,native=false;
+    apiClient.defaults.adapter=async config=>{
+      let data;
+      if(config.url==="/events"){
+        feedRequests++;
+        if(fail)throw new Error("Offline");
+        data=[...log,{id:"other",game_remote_id:"other",type:"TOV"},{id:"deleted",game_remote_id:"live",type:"OPP_STL",is_deleted:true}];
+      } else data={game:{...game},teamStats:{},shots:[],events:[],...(native?{liveEvents:log}:{})};
+      return {data,status:200,statusText:"OK",headers:{},config};
+    };
+    const first=await getGameDetails("live");
+    assert.equal(first.liveEvents.length,1);
+    let frames=buildCourtFrames(first.liveEvents);
+    assert.equal(frames.at(-1).possession,"team");
+    let feed=updateLiveFeed(null,frames,0);
+    log=[...log,{id:"t",game_remote_id:"live",type:"TOV",period:1,clock_sec_remaining:570}];
+    const turnover=await getGameDetails("live");
+    frames=buildCourtFrames(turnover.liveEvents);
+    assert.equal(frames.at(-1).possession,"opponent");
+    feed=updateLiveFeed(feed,frames,3000);
+    log=[...log,{id:"s",game_remote_id:"live",type:"OPP_THREE_MADE",period:1,clock_sec_remaining:560,shot_x:3,shot_y:7}];
+    const shot=await getGameDetails("live");
+    frames=buildCourtFrames(shot.liveEvents);
+    feed=updateLiveFeed(feed,frames,6000);
+    assert.equal(feed.active.frame.key,"s");
+    assert.deepEqual(feed.active.frame.position,[21,3]);
+    assert.equal(frames.at(-1).possession,"team");
+    assert.equal(feedRequests,3,"each poll fetches fresh events, without a 30-second cache");
+    fail=true;
+    const offline=await getGameDetails("live");
+    assert.equal(offline.liveFeedError,true);
+    assert.equal(offline.liveEvents,undefined,"failure is not an empty, successful log");
+    fail=false;
+    assert.equal((await getGameDetails("live")).liveFeedError,false);
+    const requests=feedRequests;
+    native=true;
+    assert.equal((await getGameDetails("live")).liveEvents.length,3);
+    assert.equal(feedRequests,requests,"modern responses avoid redundant fallback requests");
+  } finally { await vite.close(); }
+});
 
 test("legacy API availability uses real events, shares the fallback feed, and never mistakes lookup failure for no stats", async () => {
   const vite = await createServer({server:{middlewareMode:true},appType:"custom"});

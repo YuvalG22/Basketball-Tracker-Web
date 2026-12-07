@@ -6,6 +6,18 @@ import { completedGames } from "../utils/gameStats";
 // Older deployments expose events separately. Share one fallback request across
 // list/detail consumers rather than issuing one request per game.
 let legacyEventsRequest, legacyEventsLoadedAt = 0;
+// Older servers omit liveEvents from game details. Live viewers must fetch
+// fresh events on every poll; the historical availability cache is too slow.
+let liveEventsRequest;
+function getFreshLiveEvents() {
+  if (!liveEventsRequest) {
+    liveEventsRequest = apiClient.get("/events", { timeout: 10000 }).then(response => {
+      if (!Array.isArray(response.data)) throw new Error("Invalid live events response");
+      return response.data.filter(event => !event.is_deleted);
+    }).catch(() => null).finally(() => { liveEventsRequest = null; });
+  }
+  return liveEventsRequest;
+}
 function getLegacyEvents() {
   if (!legacyEventsRequest || Date.now() - legacyEventsLoadedAt > 30000) {
     legacyEventsLoadedAt = Date.now();
@@ -32,11 +44,17 @@ export async function getGames() {
 
 export async function getGameDetails(gameId) {
   const response = await apiClient.get(`/games/${gameId}`);
-  const data = response.data;
+  let data = response.data;
   if (data?.game?.status === "LIVE") data.game.received_at = Date.now();
   if (!data?.game) return data;
+  let freshEvents;
+  if (data.game.status === "LIVE" && !Array.isArray(data.liveEvents)) {
+    freshEvents = await getFreshLiveEvents();
+    data = { ...data, liveFeedError: freshEvents === null };
+    if (freshEvents) data.liveEvents = freshEvents.filter(event => String(event.game_remote_id) === String(data.game.id));
+  }
   if (typeof data.game.has_events === "boolean" && data.teamStats && Array.isArray(data.shots)) return data;
-  const events = await getLegacyEvents();
+  const events = freshEvents ?? await getLegacyEvents();
   if (!events) return data;
   const gameEvents = events.filter(event => String(event.game_remote_id) === String(data.game.id));
   return { ...data, game: { ...data.game, has_events: data.game.has_events ?? gameEvents.length > 0 }, shots: data.shots ?? gameShots(gameEvents), teamStats: data.teamStats ?? teamStatsFromEvents(data.game, gameEvents) };

@@ -1,5 +1,11 @@
 # React + Vite
 
+## Live court
+
+LIVE games open on the Live court tab. The court follows the confirmed score, clock, and period fouls and infers possession from recorded events. Ambiguous plays show possession unknown. Newly received shots animate from their recorded location to the rim with made/missed outcomes; missing locations and free throws show outcomes only. Initial loads and reconnects synchronize without animating history.
+
+Game details expose the complete non-deleted event feed as `liveEvents`. Older APIs are supported through a fresh `/events` request on each live poll, sharing only concurrent requests rather than the historical availability cache. No migration or Android update is needed. Failed event lookups show visualization unavailable and interrupted updates. Finished games retain the existing statistics tabs.
+
 ## Live game feed
 
 The homepage and site banner discover live games through `GET /games/live`.

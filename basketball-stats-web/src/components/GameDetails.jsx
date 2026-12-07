@@ -1,6 +1,7 @@
 import { LiveClock } from "./LiveGames";
 import LiveIndicator from "./LiveIndicator";
 import GameShotMap from "./GameShotMap";
+import LiveCourt from "./LiveCourt";
 import { useId, useState } from "react";
 import TeamStats from "./TeamStats";
 import { formatGameRound } from "../utils/gameRound";
@@ -20,12 +21,15 @@ function GameStatsContent({
   events = [],
   teamStats,
   shots = [],
-  lineupEvents = []
+  lineupEvents = [],
+  liveEvents,
+  feedError = false
 }) {
   const { t } = usePreferences();
-  const [activeTab, setActiveTab] = useState("box");
+  const [selectedTab, setActiveTab] = useState(game.status === "LIVE" ? "live" : "box");
+  const activeTab = selectedTab === "live" && game.status !== "LIVE" ? "box" : selectedTab;
   const tabId = useId();
-  const tabs = [["box", "Box Score"], ["pbp", "Play by Play"], ["team", "Team Stats"], ["shots", "Shot map"]];
+  const tabs = [["box", "Box Score"], ["pbp", "Play by Play"], ["team", "Team Stats"], ["shots", "Shot map"], ...(game.status === "LIVE" ? [["live", "Live court"]] : [])];
   const momentumPoints = buildMomentumPoints(events, game.quarter_length_sec);
   const teamScore = Number(game.team_score ?? 0);
   const opponentScore = Number(game.opponent_score ?? 0);
@@ -49,7 +53,7 @@ function GameStatsContent({
           {tabs.map(([key, label]) => <button key={key} id={`${tabId}-${key}`} role="tab" aria-selected={activeTab === key} aria-controls={`${tabId}-${key}-panel`} tabIndex={activeTab === key ? 0 : -1} onClick={() => setActiveTab(key)} className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === key ? "border-accent text-accent" : "border-transparent text-muted"}`}>{t(label)}</button>)}
         </div>
         {tabs.map(([key]) => <div key={key} id={`${tabId}-${key}-panel`} role="tabpanel" aria-labelledby={`${tabId}-${key}`} hidden={activeTab !== key} tabIndex={0}>
-          {key === "box" ? <BoxScore game={game} players={players} events={events} lineupEvents={lineupEvents} shots={shots} /> : key === "pbp" ? <PlayByPlay events={events} game={game} players={players} /> : key === "team" ? <TeamStats stats={teamStats} opponentName={game.opponent_name} game={game} events={events} /> : <GameShotMap shots={shots} opponentName={game.opponent_name} />}
+          {key === "box" ? <BoxScore game={game} players={players} events={events} lineupEvents={lineupEvents} shots={shots} /> : key === "pbp" ? <PlayByPlay events={events} game={game} players={players} /> : key === "team" ? <TeamStats stats={teamStats} opponentName={game.opponent_name} game={game} events={events} /> : key === "shots" ? <GameShotMap shots={shots} opponentName={game.opponent_name} /> : activeTab === "live" ? <LiveCourt game={game} players={players} events={liveEvents} feedError={feedError} /> : null}
         </div>)}
       </div>
     </section>;
