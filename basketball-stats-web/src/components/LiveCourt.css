@@ -100,6 +100,16 @@
   font-size: 0.85em;
   font-variant-numeric: tabular-nums;
 }
+.live-shot-score > span {
+  display: inline-block;
+  min-width: 2ch;
+  padding: 0.05em 0.25em;
+  border-radius: 0.2em;
+}
+.live-shot-score-highlight {
+  color: #32200b;
+  background: #ffe59a;
+}
 .live-shot-in-flight {
   animation: finish-shot-flight 1s step-end both;
 }

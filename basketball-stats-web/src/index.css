@@ -9,6 +9,25 @@
   background: #ef4444;
   animation: live-breathe 2s ease-in-out infinite;
 }
+
+@media (max-width: 639px) {
+  .live-game-card { direction: rtl; padding: 12px; }
+  .live-game-card-teams { gap: 12px; }
+  .live-game-card-score {
+    direction: rtl;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "away away-score" "home home-score";
+    gap: 4px 12px;
+  }
+  .live-game-card-away { grid-area: away; }
+  .live-game-card-home { grid-area: home; }
+  .live-game-card-points { display: contents; }
+  .live-game-card-points > [data-team-side="away"] { grid-area: away-score; }
+  .live-game-card-points > [data-team-side="home"] { grid-area: home-score; }
+  .live-game-card-points > [data-team-side] { text-align: left; font-size: 24px; line-height: 32px; }
+  .live-game-card > .live-clock { display: none; }
+}
+
 @keyframes live-breathe {
   0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgb(239 68 68 / 35%); }
   50% { opacity: .55; box-shadow: 0 0 0 5px rgb(239 68 68 / 0%); }

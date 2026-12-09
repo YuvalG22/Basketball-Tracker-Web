@@ -179,7 +179,15 @@ export default function LiveCourt({
             </span>
             <strong className="live-shot-outcome">{t(shot.frame.label)}</strong>
             <span className="live-shot-person">{shotPersonLabel}: {shotPerson}</span>
-            <strong className="live-shot-score" dir="ltr" aria-label={`${team} ${game.team_score ?? 0}, ${opponent} ${game.opponent_score ?? 0}`}>{shotScore}</strong>
+            <strong className="live-shot-score" dir="ltr" aria-label={`${team} ${game.team_score ?? 0}, ${opponent} ${game.opponent_score ?? 0}`}>
+              <span className={shot.frame.made && !shot.frame.opponent ? "live-shot-score-highlight" : undefined}>
+                {game.team_score ?? 0}
+              </span>
+              {" : "}
+              <span className={shot.frame.made && shot.frame.opponent ? "live-shot-score-highlight" : undefined}>
+                {game.opponent_score ?? 0}
+              </span>
+            </strong>
           </div>
         )}
         {foul && (

@@ -26,6 +26,43 @@ const planks = Array.from({ length: 32 }, (_, row) =>
   }).filter(Boolean),
 ).flat();
 
+function BasketNet({ x, y, overhead }) {
+  const sides = 12;
+  const radii = [1, 0.96, 0.83, 0.67, 0.6];
+  // Staggered knots join adjacent cords into diamonds around an open sleeve.
+  // From above, its smaller opening sits inside the rim; in perspective it hangs below.
+  const knot = (row, column) => {
+    const angle = ((column + (row % 2) / 2) * Math.PI * 2) / sides;
+    const depth = row / (radii.length - 1);
+    return [
+      x + Math.cos(angle) * 12 * radii[row],
+      y + depth * (overhead ? 1.5 : 15) + Math.sin(angle) * (overhead ? 13 : 5) * radii[row],
+    ];
+  };
+  const cords = { back: [], front: [] };
+  for (let row = 0; row < radii.length - 1; row += 1) {
+    for (let column = 0; column < sides; column += 1) {
+      const start = knot(row, column);
+      for (const neighbor of [column, column + (row % 2 ? 1 : -1)]) {
+        const end = knot(row + 1, neighbor);
+        const angle = ((column + (row % 2) / 2) * Math.PI * 2) / sides;
+        cords[Math.sin(angle) < 0 ? "back" : "front"].push(`M${start.join(",")}L${end.join(",")}`);
+      }
+    }
+  }
+  return (
+    <g className="live-court-net" fill="none" strokeLinecap="round" strokeLinejoin="round">
+      {["back", "front"].map((side) => (
+        <g key={side} opacity={side === "back" ? 0.5 : 0.95}>
+          <path d={cords[side].join(" ")} stroke="#615746" strokeWidth="1.15" strokeOpacity=".45" />
+          <path d={cords[side].join(" ")} stroke="#fffbed" strokeWidth=".65" />
+        </g>
+      ))}
+      <ellipse cx={x} cy={y + (overhead ? 1.5 : 15)} rx="7.2" ry={overhead ? 7.8 : 3} stroke="#fffbed" strokeWidth=".65" opacity=".8" />
+    </g>
+  );
+}
+
 export default function CourtScene({
   shot,
   possession,
@@ -444,6 +481,7 @@ export default function CourtScene({
                 strokeWidth="3"
               />
             )}
+            <BasketNet x={x} y={y} overhead={overhead} />
             <ellipse
               cx={x}
               cy={y}
@@ -453,24 +491,6 @@ export default function CourtScene({
               stroke="#b73e24"
               strokeWidth="4"
             />
-            <ellipse
-              cx={x}
-              cy={y + (overhead ? 1 : 6)}
-              rx="9"
-              ry={overhead ? 11 : 6}
-              fill="#fdf3cd22"
-              stroke="#fff8dd"
-              strokeWidth="1.7"
-            />
-            {[-7, -3, 3, 7].map((offset) => (
-              <path
-                key={offset}
-                d={`M${x + offset},${y - (overhead ? 9 : 0)}q${-offset * 0.2},7 ${-offset * 0.15},${overhead ? 20 : 10}`}
-                stroke="#fff8dd"
-                strokeWidth="1"
-                fill="none"
-              />
-            ))}
           </g>
         );
       })}
