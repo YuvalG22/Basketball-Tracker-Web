@@ -5,7 +5,7 @@ import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { createServer } from "vite";
 
-test("live court follows arriving shots, corrected events, current clock and completion",async()=>{
+test("live court follows arriving shots, corrected events, current clock and completion",async(context)=>{
   const dom=new JSDOM('<div id="root"></div>',{url:'http://localhost',pretendToBeVisual:true});
   globalThis.window=dom.window;globalThis.document=dom.window.document;globalThis.IS_REACT_ACT_ENVIRONMENT=true;
   let reduce=false;window.matchMedia=()=>({matches:reduce,addEventListener(){},removeEventListener(){}});
@@ -14,30 +14,124 @@ test("live court follows arriving shots, corrected events, current clock and com
   try{
     const {default:LiveCourt}=await vite.ssrLoadModule('/src/components/LiveCourt.jsx');
     const {PreferencesContext}=await vite.ssrLoadModule('/src/preferences/context.js');
+    context.mock.timers.enable({apis:['Date','setTimeout','setInterval'],now:Date.now()});
     const game={id:'live',status:'LIVE',current_period:1,clock_sec_remaining:550,server_now:Date.now(),last_recorder_contact_at:Date.now(),received_at:Date.now(),team_score:2,opponent_score:0,opponent_name:'Visitors'};
     const base=[{id:'a',type:'REB_DEF',period:1,clock_sec_remaining:570}];
     const render=async(events,extra={},feedError=false)=>act(async()=>root.render(React.createElement(PreferencesContext.Provider,{value:{language:'en'}},React.createElement(LiveCourt,{game:{...game,...extra},events,feedError}))));
     await render(base);assert.match(document.querySelector('.live-court-court-callout').textContent,/Possession/);
+    assert.equal(document.querySelector('.live-court-possession-ball'),null,'possession does not display a basketball');
+    const wedge=()=>document.querySelector('.possession-highlight').getAttribute('d').match(/[ML][^MLZ]+/g).map(point=>point.slice(1).trim().split(',').map(Number));
+    assert.equal(wedge().length,5,'the wedge has straight edges meeting at a single arrow tip');
+    assert.ok(wedge()[2][0]<480,'Afeka arrow tip points left');
+    assert.doesNotMatch(document.body.textContent,/Inferred from recorded events/);
+    assert.equal(document.querySelector('.live-court-callout-left'),null,'Afeka possession points to the left basket without an active shot');
+    await render([...base,{id:'opp-rebound',type:'OPP_REB_DEF',period:1,clock_sec_remaining:560}]);
+    assert.ok(document.querySelector('.live-court-callout-left'),'opponent possession points to the right basket without an active shot');
+    assert.equal(document.querySelector('.live-court-possession-ball'),null);
+    assert.equal(wedge().length,5);
+    assert.ok(wedge()[2][0]>480,'opponent arrow tip points right');
+    await render(base);
     assert.equal(document.querySelector('animateMotion'),null);
-    assert.equal(document.querySelectorAll('button').length,2,'no replay controls');
+    assert.equal(document.querySelectorAll('button').length,0,'the inline court has no labeled view controls');
+    assert.equal(document.querySelector('.live-court header, .live-court h2'),null,'the court has no visible title');
+    assert.equal(document.querySelector('.live-court-court > rect'),null,'the SVG has a transparent surround');
+    assert.equal(document.querySelector('.live-court-court').getAttribute('viewBox'),'48 16 864 488','the top view crops to the court edge');
+    assert.equal(document.querySelector('.live-court-court text'),null,'team names are not painted on the floor');
+    assert.equal(document.querySelector('.live-court-foul-pill, .live-court-scoreboard'),null,'fouls and the standalone scoreboard are removed');
     const shot={id:'b',type:'TWO_MISS',period:1,clock_sec_remaining:550,shot_x:3,shot_y:5};
-    await render([...base,shot]);assert.ok(document.querySelector('animateMotion'));assert.ok(document.querySelector('.live-shot-arc'));
-    assert.match(document.querySelector('.live-shot-result').textContent,/MISSED/);
-    assert.match(document.querySelector('.live-court-court-callout').textContent,/Possession unknown/);
-    const ball=document.querySelector('.live-court-recorded-ball');await render([...base,shot]);assert.equal(document.querySelector('.live-court-recorded-ball'),ball);
+    const rebound={id:'rebound',type:'REB_OFF',period:1,clock_sec_remaining:549,player_name:'Rebound Player'};
+    await render([...base,shot]);
+    assert.equal(document.querySelector('.live-shot-result, .live-shot-arc'),null,'missed shots wait for a rebound');
+    await act(async()=>context.mock.timers.tick(10000));
+    await render([...base,shot]);
+    assert.equal(document.querySelector('.live-shot-result, .live-shot-arc'),null,'repeated polls do not release an incomplete miss');
+    await render([...base,shot,rebound]);assert.ok(document.querySelector('animateMotion'));assert.ok(document.querySelector('.live-shot-arc'));
+    assert.match(document.querySelector('.live-shot-result strong').textContent,/2PT missed/);
+    assert.ok(document.querySelector('.live-shot-arc').getAttribute('filter'),'the shot arc casts a soft shadow');
+    assert.equal(document.querySelector('.live-shot-arc').getAttribute('stroke'),'#fffdf5','the reference uses a white shot trail');
+    assert.equal(document.querySelector('.live-shot-arc').getAttribute('stroke-dasharray'),'10 10');
+    assert.ok(document.querySelector('.live-shot-origin'));
+    assert.ok(document.querySelector('.live-shot-marker.shot-missed'),'missed shots show an X at the basket');
+    assert.ok(document.querySelector('.live-court-ball-floor-shadow animateMotion'),'the ball shadow follows the floor');
+    assert.equal(document.querySelector('.live-shot-floor-shadow').getAttribute('d'),document.querySelector('.live-court-ball-floor-shadow animateMotion').getAttribute('path'),'the straight shadow connects the recorded shot location to the basket on the floor');
+    assert.notEqual(document.querySelector('.live-shot-floor-shadow').getAttribute('d'),document.querySelector('.live-shot-arc').getAttribute('d'),'the floor shadow stays below the curved flight path');
+    assert.equal(document.querySelector('.live-court-court-callout'),null,'no possession callout during a shot');
+    assert.equal(document.querySelector('.possession-highlight'),null,'no possession overlay covers the shot');
+    assert.equal(document.querySelector('.live-court-possession-ball'),null,'the possession ball is hidden with the arrow during shots');
+    assert.equal(document.querySelector('.live-shot-result-right'),null,'Afeka shot card points toward the left basket');
+    const ball=document.querySelector('.live-court-recorded-ball');await render([...base,shot,rebound]);assert.equal(document.querySelector('.live-court-recorded-ball'),ball);
+    assert.equal(document.querySelector('.live-shot-person').textContent,'Rebound: Rebound Player');
+    assert.equal(document.querySelector('.live-shot-score').textContent,'2 : 0');
+    await render([...base,shot,rebound]);
+    assert.equal(document.querySelector('.live-shot-person').textContent,'Rebound: Rebound Player');
+    assert.equal(document.querySelector('.live-court-recorded-ball'),ball,'an arriving rebound updates the card without replaying the shot');
+    await render([...base,shot,{...rebound,type:'OPP_REB_D',player_name:null}]);
+    assert.equal(document.querySelector('.live-shot-person').textContent,'Rebound: Visitors','opponent team rebounds do not invent a player');
+    await render([...base,shot]);
+    assert.equal(document.querySelector('.live-shot-result'),null,'removing a rebound hides the now-incomplete miss');
+    await act(async()=>context.mock.timers.tick(6000));
+    assert.equal(document.querySelector('.live-shot-result'),null);
+    assert.equal(document.querySelector('.live-court-court-callout'),null,'unknown possession stays hidden after the shot');
+    assert.doesNotMatch(document.body.textContent,/Possession unknown/);
     await render(base);assert.equal(document.querySelector('animateMotion'),null);
     const staleShot={...shot,id:'stale-heartbeat',type:'TWO_MADE'};
     await render([...base,staleShot],{last_recorder_contact_at:Date.now()-60000});
     assert.match(document.body.textContent,/Live updates interrupted/);
     assert.ok(document.querySelector('animateMotion'),'fresh events animate despite an old recorder heartbeat');
-    assert.match(document.querySelector('.live-court-court-callout').textContent,/VisitorsPossession/);
+    assert.equal(document.querySelector('.live-court-court-callout'),null,'known possession is deferred until the shot finishes');
     const staleBall=document.querySelector('.live-court-recorded-ball');
     await render([...base,staleShot]);
     assert.equal(document.querySelector('.live-court-recorded-ball'),staleBall,'heartbeat recovery must not cancel a valid shot');
+    await act(async()=>context.mock.timers.tick(5999));
+    assert.ok(document.querySelector('.live-shot-result'),'the shot remains visible for the full six seconds');
+    assert.ok(document.querySelector('.live-shot-floor-shadow'),'the straight shadow remains after the ball lands');
+    assert.equal(document.querySelector('.live-court-court-callout'),null);
+    await act(async()=>context.mock.timers.tick(1));
+    assert.equal(document.querySelector('.live-shot-result'),null);
+    assert.match(document.querySelector('.live-court-court-callout').textContent,/VisitorsPossession/);
+    assert.equal(document.querySelector('.live-shot-floor-shadow'),null,'the shadow clears with the shot');
+    assert.ok(document.querySelector('.live-court-callout-left'),'after the shot, opponent possession points right');
     await render(base);
     reduce=true;await render([...base,{...shot,id:'c',type:'TWO_MADE'}],{team_score:4,clock_sec_remaining:530});
     assert.equal(document.querySelector('animateMotion'),null);assert.ok(document.querySelector('.live-shot-arc'));assert.match(document.querySelector('.live-court-time-pill').textContent,/8:50/);
-    assert.match(document.querySelector('.live-court-scoreboard').textContent,/4 : 0/);
+    assert.match(document.querySelector('.live-shot-score').textContent,/4 : 0/);
+    for(const prefix of ['', 'OPP_']) for(const [type,label] of [['TWO_MADE','2PT made'],['TWO_MISS','2PT missed'],['THREE_MADE','3PT made'],['THREE_MISS','3PT missed'],['FT_MADE','Free throw made'],['FT_MISS','Free throw missed']]){
+      await render(base);
+      await render([...base,{...shot,id:`${prefix}${type}`,type:`${prefix}${type}`,player_name:'Player One'},...(type.endsWith('MISS')?[rebound]:[])]);
+      assert.equal(document.querySelector('.live-shot-outcome').textContent,label);
+      assert.equal(document.querySelector('.live-shot-result').title,'Player One');
+      assert.equal(document.querySelector('.live-shot-person').textContent,type.endsWith('MADE')?'Scorer: Player One':'Rebound: Rebound Player');
+      assert.equal(document.querySelector('.live-shot-result').getAttribute('aria-label'),`${prefix?'Visitors':'Afeka College'}: ${label} · 2 : 0 · ${type.endsWith('MADE')?'Scorer: Player One':'Rebound: Rebound Player'}`);
+      assert.equal(document.querySelector('.live-shot-team').textContent,prefix?'Visitors':'Afeka College');
+      assert.equal(!!document.querySelector('.live-shot-result-right'),!!prefix,'the midcourt card points toward the shooting team\'s basket');
+      if(!type.startsWith('FT')){
+        const marker=document.querySelector('.live-shot-marker');
+        assert.ok(marker.classList.contains(type.endsWith('MADE')?'shot-made':'shot-missed'));
+        const markerX=Number(marker.getAttribute('transform').match(/translate\(([^ ]+)/)[1]);
+        assert.equal(markerX>480,!!prefix,'the outcome marker follows the correct basket');
+      }else assert.equal(document.querySelector('.live-shot-marker'),null,'free throws without recorded positions do not invent a trajectory');
+      assert.equal(document.querySelector('.live-court-court-callout'),null);
+      if(prefix && type==='THREE_MADE'){
+        await act(async()=>context.mock.timers.tick(6000));
+        assert.match(document.querySelector('.live-court-court-callout').textContent,/Afeka CollegePossession/);
+        assert.equal(document.querySelector('.live-court-callout-left'),null,'after the opponent shot, Afeka possession points left');
+      }
+    }
+    for (const prefix of ['', 'OPP_']) for (const [type, label] of [['PF', 'Personal foul'], ['TECH_PLAYER', 'Technical foul (player)'], ['TECH_BENCH', 'Technical foul (bench)'], ['TECH_COACH', 'Technical foul (coach)']]) {
+      await render(base);
+      await render([...base, { id: `foul-${prefix}${type}`, type: `${prefix}${type}`, period: 1, clock_sec_remaining: 550, player_name: type === 'TECH_COACH' ? null : 'Fouling Player' }]);
+      const card = document.querySelector('.live-foul-result');
+      assert.ok(card, `${prefix}${type} appears on the court`);
+      assert.equal(card.querySelector('.live-shot-outcome').textContent, label);
+      assert.equal(card.querySelector('.live-shot-team').textContent, prefix ? 'Visitors' : 'Afeka College');
+      assert.equal(!!card.classList.contains('live-shot-result-right'), !!prefix);
+      assert.equal(card.querySelector('.live-shot-person')?.textContent ?? null, type === 'TECH_COACH' ? null : 'Fouling Player');
+      assert.equal(document.querySelector('.live-shot-arc, animateMotion, .possession-highlight, .live-court-court-callout'), null, 'fouls show a stoppage without a shot trajectory or possession overlay');
+      await act(async () => context.mock.timers.tick(5999));
+      assert.ok(document.querySelector('.live-foul-result'));
+      await act(async () => context.mock.timers.tick(1));
+      assert.equal(document.querySelector('.live-foul-result'), null, 'foul callout expires automatically');
+    }
     await render(undefined);assert.match(document.body.textContent,/Live visualization unavailable/);
     await render([...base,shot]);assert.equal(document.querySelector('animateMotion'),null,'recovering missing data synchronizes history');
     await render([...base,shot],{},true);assert.match(document.body.textContent,/Live updates interrupted/);
@@ -46,8 +140,14 @@ test("live court follows arriving shots, corrected events, current clock and com
     const {QueryClient,QueryClientProvider}=await import('@tanstack/react-query');
     const client=new QueryClient();
     const details=async status=>act(async()=>root.render(React.createElement(QueryClientProvider,{client},React.createElement(PreferencesContext.Provider,{value:{language:'en'}},React.createElement(GameDetails,{game:{...game,status},liveEvents:base,events:[],players:[],lineupEvents:[]})))));
-    await details('LIVE');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Live court');
-    await details('FINISHED');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Box Score');assert.equal(document.querySelector('.live-court'),null);
+    await details('LIVE');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Box Score');
+    assert.deepEqual([...document.querySelectorAll('[role=tab]')].map(tab=>tab.textContent),['Box Score','Play by Play','Team Stats','Shot map']);
+    const inlineCourt=document.querySelector('.live-court');
+    assert.equal(document.querySelector('.momentum-chart').parentElement.nextElementSibling.querySelector('.live-court'),inlineCourt,'the court appears immediately below momentum');
+    assert.equal(inlineCourt.closest('[role=tabpanel]'),null,'the court is outside the statistics tabs');
+    await act(async()=>[...document.querySelectorAll('[role=tab]')].find(tab=>tab.textContent==='Play by Play').click());
+    assert.equal(document.querySelector('.live-court'),inlineCourt,'switching tabs keeps the court mounted');
+    await details('FINISHED');assert.equal(document.querySelector('[role=tab][aria-selected=true]').textContent,'Play by Play');assert.equal(document.querySelector('.live-court'),null);
     client.clear();
-  }finally{await act(async()=>root.unmount());await vite.close();dom.window.close();}
+  }finally{await act(async()=>root.unmount());context.mock.timers.reset();await vite.close();dom.window.close();}
 });

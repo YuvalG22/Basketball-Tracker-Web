@@ -222,8 +222,8 @@ select { max-width: 100%; }
 .home-score-dash { color: var(--color-muted); font-size: .5em; font-weight: 400; }
 @media (min-width: 640px) { .home-scoreboard { gap: 20px; padding: 40px 24px; } .home-scoreboard > div:first-child, .home-scoreboard > div:last-child { font-size: 15px; } }
 
-.momentum-chart, .game-result, .play-by-play, .team-stats { --momentum-team: #65b957; --momentum-opponent: #8185f5; }
-[data-theme="dark"] .momentum-chart, [data-theme="dark"] .game-result, [data-theme="dark"] .play-by-play, [data-theme="dark"] .team-stats { --momentum-team: #70c35d; --momentum-opponent: #8185f5; }
+.momentum-chart, .game-result, .play-by-play, .team-stats, .live-court { --momentum-team: #65b957; --momentum-opponent: #8185f5; }
+[data-theme="dark"] .momentum-chart, [data-theme="dark"] .game-result, [data-theme="dark"] .play-by-play, [data-theme="dark"] .team-stats, [data-theme="dark"] .live-court { --momentum-team: #70c35d; --momentum-opponent: #8185f5; }
 .game-result {
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--result-left) 28%, transparent), transparent 46%), linear-gradient(270deg, color-mix(in srgb, var(--result-right) 28%, transparent), transparent 46%);
 }

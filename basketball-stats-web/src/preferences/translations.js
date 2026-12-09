@@ -7,6 +7,8 @@ export const hebrew = {
   "Live visualization unavailable": "המחשת המשחק אינה זמינה",
   "MADE": "נקלע",
   "MISSED": "הוחטא",
+  "Scorer": "קלע",
+  "Rebound": "ריבאונד",
   "Recorded events only. Locations appear when recorded.": "אירועים רשומים בלבד. מיקומים מוצגים כשנרשמו.",
   "Court view": "תצוגת המגרש",
   "3D view": "תצוגת תלת־ממד",

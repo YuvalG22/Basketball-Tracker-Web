@@ -2,7 +2,7 @@
 
 ## Live court
 
-LIVE games open on the Live court tab. The court follows the confirmed score, clock, and period fouls and infers possession from recorded events. Ambiguous plays show possession unknown. Newly received shots animate from their recorded location to the rim with made/missed outcomes; missing locations and free throws show outcomes only. Initial loads and reconnects synchronize without animating history.
+LIVE games show the court directly below the momentum graph, without a separate tab, heading, or view controls. The court shows the confirmed clock and infers possession from recorded events; floor team names, foul badges, and the standalone scoreboard are omitted. Possession appears only when known and after the current shot's six-second display ends. Newly received shots follow a white dashed arc from the recorded location to the rim, with a make/miss marker at the basket and a compact midcourt card showing the current confirmed score and scorer (makes) or recorded rebounder (misses). Misses wait for their recorded rebound before starting the full six-second display; unnamed team rebounds show the team. Makes appear immediately, and missing scorers say "Not recorded". Missing locations and free throws show the card only. Initial loads and reconnects synchronize without animating history or pending misses.
 
 Game details expose the complete non-deleted event feed as `liveEvents`. Older APIs are supported through a fresh `/events` request on each live poll, sharing only concurrent requests rather than the historical availability cache. No migration or Android update is needed. Failed event lookups show visualization unavailable and interrupted updates. Finished games retain the existing statistics tabs.
 

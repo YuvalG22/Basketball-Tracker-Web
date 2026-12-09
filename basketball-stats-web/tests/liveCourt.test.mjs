@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { buildCourtFrames, courtShotPosition, courtEventLabel, projectCourtPoint } from "../src/utils/liveCourt.js";
+import { buildCourtFrames, courtShotPosition, courtEventLabel, projectCourtPoint, shotArc, shotFloorPath, shotRebound } from "../src/utils/liveCourt.js";
 
 const event = (id, type, remaining, extra = {}) => ({ id, type, period: 1, clock_sec_remaining: remaining, ...extra });
 
@@ -81,5 +81,51 @@ test("court foul badges count recorded personal and player technical fouls in th
   assert.deepEqual([frames[5].teamFouls, frames[5].opponentFouls], [2, 1]);
   assert.deepEqual([frames[6].teamFouls, frames[6].opponentFouls], [0, 0]);
   assert.deepEqual([frames[7].teamFouls, frames[7].opponentFouls], [0, 1]);
+});
+
+test("shot shadows stay on the floor beneath both teams' arcs in either view", () => {
+  for (const opponent of [false, true]) for (const overhead of [false, true]) for (const angle of [-.55, 0, .55]) {
+    const frame = { position: opponent ? [20, 4] : [8, 11], opponent };
+    const parse = path => path.split(" ").map(point => point.slice(1).split(",").map(Number));
+    const arc = parse(shotArc(frame, angle, overhead));
+    const shadow = parse(shotFloorPath(frame, angle, overhead));
+    assert.equal(shadow.length, arc.length);
+    assert.deepEqual(shadow[0], projectCourtPoint(frame.position, angle, overhead));
+    assert.deepEqual(shadow.at(-1), projectCourtPoint([opponent ? 26.425 : 1.575, 7.5], angle, overhead));
+    shadow.forEach(([x, y], i) => {
+      assert.equal(x, arc[i][0]);
+      assert.ok(y >= arc[i][1], 'the shadow stays below the elevated ball');
+    });
+  }
+  assert.equal(shotFloorPath({}, 0, true), null);
+});
+
+test("missed shots show their linked rebound and resolve the recorded player's name", () => {
+  const frames = buildCourtFrames([
+    event('miss','OPP_THREE_MISS',550,{action_group_id:'shot-a'}),
+    event('unrelated','OPP_REB_D',549,{action_group_id:'other'}),
+    event('block','BLK',548,{action_group_id:'shot-a'}),
+    event('rebound','REB_DEF',547,{action_group_id:'shot-a',player_remote_id:'p1'}),
+    event('other-period','OPP_REB_O',546,{period:2,action_group_id:'shot-a'}),
+  ],[{player_id:'p1',player_name:'Rebound Player'}]);
+  assert.equal(shotRebound(frames,frames[0]).key,'rebound');
+  assert.equal(shotRebound(frames,frames[0]).name,'Rebound Player');
+  assert.equal(shotRebound(frames,frames[0]).opponent,false);
+  assert.equal(shotRebound(frames,{...frames[0],event:{...frames[0].event,action_group_id:'missing'}}),null,'unrelated rebounds are not substituted for a missing linked rebound');
+  assert.equal(shotRebound(frames,{...frames[0],event:{...frames[0].event,type:'OPP_THREE_MADE'}}),null);
+});
+
+test("legacy rebound matching stops at another play or period and excludes deletions", () => {
+  for(const type of ['TWO_MISS','THREE_MISS','OPP_TWO_MISS','OPP_THREE_MISS','FT_MISS']) {
+    const frames=buildCourtFrames([event('miss',type,550),event('block','BLK',549),event('rebound','OPP_REB_O',548)]);
+    assert.equal(shotRebound(frames,frames[0]).key,'rebound');
+  }
+  for(const barrier of ['TWO_MADE','THREE_MISS','FT_MISS','TOV','STL','PF','PERIOD_END']) {
+    const frames=buildCourtFrames([event('miss','TWO_MISS',550),event('barrier',barrier,549),event('rebound','REB_OFF',548)]);
+    assert.equal(shotRebound(frames,frames[0]),null,barrier);
+  }
+  const frames=buildCourtFrames([event('miss','TWO_MISS',550),event('deleted','REB_OFF',549,{is_deleted:true}),event('next-period','REB_OFF',548,{period:2})]);
+  assert.equal(shotRebound(frames,frames[0]),null);
+  assert.equal(shotRebound(frames),null);
 });
 
