@@ -4,13 +4,12 @@ import { buildCourtFrames, shotArc, projectCourtPoint } from "../src/utils/liveC
 import { updateLiveFeed, advanceLiveFeed } from "../src/utils/liveCourtFeed.js";
 const e = (id, type, extra = {}) => ({ id, type, period: 1, clock_sec_remaining: 600 - id, ...extra });
 const frames = events => buildCourtFrames(events);
-test("possession follows either team's recorded events and resets on ambiguous plays", () => {
-  for (const [type, expected] of [["REB_DEF","team"],["OPP_REB_O","opponent"],["STL","team"],["OPP_STL","opponent"],["TOV","opponent"],["OPP_TOV","team"],["TWO_MADE","opponent"],["OPP_THREE_MADE","team"],["THREE_MISS",null],["BLK",null],["PF",null],["FT_MADE",null],["OPP_FT_MISS",null],["TECH_BENCH",null],["PERIOD_END",null]]) {
-    assert.equal(frames([e(1,"REB_DEF"),e(2,type)]).at(-1).possession,expected,type);
+test("court frames never infer possession from events", () => {
+  for (const type of ["REB_DEF", "OPP_REB_O", "STL", "OPP_STL", "TOV", "OPP_TOV", "TWO_MADE", "OPP_THREE_MADE", "FT_MADE", "POSSESSION_AWARD"]) {
+    assert.equal(Object.hasOwn(frames([e(1,type)]).at(-1), "possession"), false, type);
   }
-  assert.deepEqual(frames([e(1,"TOV"),e(2,"OPP_STL"),e(3,"AST"),e(4,"SUB_IN")]).map(f=>f.possession),["opponent","opponent","opponent","opponent"]);
-  assert.equal(frames([e(1,"REB_DEF"),e(2,"SUB_IN",{period:2})]).at(-1).possession,null);
 });
+
 test("initial and repeated polls do not animate history; corrections and deletion cancel shots", () => {
   const base=frames([e(1,"TWO_MADE")]);let state=updateLiveFeed(null,base,0);
   assert.equal(state.active,null);

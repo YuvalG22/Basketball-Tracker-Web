@@ -61,7 +61,6 @@ export function compareCourtEvents(a, b) {
 }
 
 export function buildCourtFrames(events = [], players = []) {
-  let possession = null;
   let teamScore = 0,
     opponentScore = 0;
   let foulPeriod,
@@ -91,18 +90,11 @@ export function buildCourtFrames(events = [], players = []) {
         foulPeriod = Number(event.period);
         teamFouls = 0;
         opponentFouls = 0;
-        possession = null;
       }
       if (base === "PF" || base === "TECH_PLAYER") {
         if (opponent) opponentFouls++;
         else teamFouls++;
       }
-      const side = opponent ? "opponent" : "team";
-      if (["REB_OFF", "REB_DEF", "REB_O", "REB_D", "STL"].includes(base))
-        possession = side;
-      else if (["TOV", "TWO_MADE", "THREE_MADE"].includes(base))
-        possession = opponent ? "team" : "opponent";
-      else if (!["AST", "SUB_IN", "SUB_OUT"].includes(base)) possession = null;
       if (opponent) opponentScore += points[base] ?? 0;
       else teamScore += points[base] ?? 0;
       // Reconstruct from current events: snapshots can predate edits/deletions.
@@ -131,7 +123,6 @@ export function buildCourtFrames(events = [], players = []) {
         number,
         position: courtShotPosition(event),
         made: base.endsWith("_MADE"),
-        possession,
         teamScore,
         opponentScore,
         teamFouls,

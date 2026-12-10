@@ -63,6 +63,29 @@
 .live-foul-result .live-shot-outcome {
   color: #ffe2a3;
 }
+.live-free-throw-sequence {
+  background: #513b29ed;
+  border: 1px solid #ffe2a3;
+  max-width: 45%;
+}
+.live-free-throw-shooter,
+.live-free-throw-attempt {
+  padding: 0.25em 0.7em 0.45em;
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.live-free-throw-shooter {
+  font-size: 0.75em;
+}
+.live-free-throw-shooter:empty {
+  display: none;
+}
+.live-free-throw-attempt {
+  font-size: 0.85em;
+  color: #ffe2a3;
+  font-variant-numeric: tabular-nums;
+}
 .live-shot-team::before {
   content: "";
   position: absolute;

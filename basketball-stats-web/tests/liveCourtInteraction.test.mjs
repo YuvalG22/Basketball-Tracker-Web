@@ -15,9 +15,15 @@ test("live court follows arriving shots, corrected events, current clock and com
     const {default:LiveCourt}=await vite.ssrLoadModule('/src/components/LiveCourt.jsx');
     const {PreferencesContext}=await vite.ssrLoadModule('/src/preferences/context.js');
     context.mock.timers.enable({apis:['Date','setTimeout','setInterval'],now:Date.now()});
-    const game={id:'live',status:'LIVE',current_period:1,clock_sec_remaining:550,server_now:Date.now(),last_recorder_contact_at:Date.now(),received_at:Date.now(),team_score:2,opponent_score:0,opponent_name:'Visitors'};
+    const game={possession:'team',id:'live',status:'LIVE',current_period:1,clock_sec_remaining:550,server_now:Date.now(),last_recorder_contact_at:Date.now(),received_at:Date.now(),team_score:2,opponent_score:0,opponent_name:'Visitors'};
     const base=[{id:'a',type:'REB_DEF',period:1,clock_sec_remaining:570}];
     const render=async(events,extra={},feedError=false)=>act(async()=>root.render(React.createElement(PreferencesContext.Provider,{value:{language:'en'}},React.createElement(LiveCourt,{game:{...game,...extra},events,feedError}))));
+    await render(base, {possession:'opponent'});
+    assert.match(document.querySelector('.live-court-court-callout').textContent,/VisitorsPossession/,'server value wins over a defensive rebound');
+    await render(base, {possession:null});
+    assert.equal(document.querySelector('.live-court-court-callout'),null,'older games do not infer possession');
+    await render(undefined, {possession:'opponent'});
+    assert.match(document.querySelector('.live-court-court-callout').textContent,/VisitorsPossession/,'possession does not depend on the event feed');
     await render(base);assert.match(document.querySelector('.live-court-court-callout').textContent,/Possession/);
     assert.equal(document.querySelector('.live-court-possession-ball'),null,'possession does not display a basketball');
     const wedge=()=>document.querySelector('.possession-highlight').getAttribute('d').match(/[ML][^MLZ]+/g).map(point=>point.slice(1).trim().split(',').map(Number));
@@ -25,7 +31,7 @@ test("live court follows arriving shots, corrected events, current clock and com
     assert.ok(wedge()[2][0]<480,'Afeka arrow tip points left');
     assert.doesNotMatch(document.body.textContent,/Inferred from recorded events/);
     assert.equal(document.querySelector('.live-court-callout-left'),null,'Afeka possession points to the left basket without an active shot');
-    await render([...base,{id:'opp-rebound',type:'OPP_REB_DEF',period:1,clock_sec_remaining:560}]);
+    await render([...base,{id:'opp-rebound',type:'OPP_REB_DEF',period:1,clock_sec_remaining:560}],{possession:'opponent'});
     assert.ok(document.querySelector('.live-court-callout-left'),'opponent possession points to the right basket without an active shot');
     assert.equal(document.querySelector('.live-court-possession-ball'),null);
     assert.equal(wedge().length,5);
@@ -71,9 +77,10 @@ test("live court follows arriving shots, corrected events, current clock and com
     assert.equal(document.querySelector('.live-shot-result'),null,'removing a rebound hides the now-incomplete miss');
     await act(async()=>context.mock.timers.tick(6000));
     assert.equal(document.querySelector('.live-shot-result'),null);
-    assert.equal(document.querySelector('.live-court-court-callout'),null,'unknown possession stays hidden after the shot');
+    assert.ok(document.querySelector('.live-court-court-callout'),'removing a rebound does not override the possession published by Android');
     assert.doesNotMatch(document.body.textContent,/Possession unknown/);
     await render(base);assert.equal(document.querySelector('animateMotion'),null);
+    game.possession='opponent';
     const staleShot={...shot,id:'stale-heartbeat',type:'TWO_MADE'};
     await render([...base,staleShot],{last_recorder_contact_at:Date.now()-60000});
     assert.match(document.body.textContent,/Live updates interrupted/);
@@ -92,6 +99,7 @@ test("live court follows arriving shots, corrected events, current clock and com
     assert.equal(document.querySelector('.live-shot-floor-shadow'),null,'the shadow clears with the shot');
     assert.ok(document.querySelector('.live-court-callout-left'),'after the shot, opponent possession points right');
     await render(base);
+    game.possession='team';
     reduce=true;await render([...base,{...shot,id:'c',type:'TWO_MADE'}],{team_score:4,clock_sec_remaining:530});
     assert.equal(document.querySelector('animateMotion'),null);assert.ok(document.querySelector('.live-shot-arc'));assert.match(document.querySelector('.live-court-time-pill').textContent,/8:50/);
     assert.match(document.querySelector('.live-shot-score').textContent,/4 : 0/);

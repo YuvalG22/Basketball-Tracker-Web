@@ -24,12 +24,12 @@ test("live details fetch fresh complete events from older servers even when all 
     const first=await getGameDetails("live");
     assert.equal(first.liveEvents.length,1);
     let frames=buildCourtFrames(first.liveEvents);
-    assert.equal(frames.at(-1).possession,"team");
+    assert.equal(Object.hasOwn(frames.at(-1),"possession"),false);
     let feed=updateLiveFeed(null,frames,0);
     log=[...log,{id:"t",game_remote_id:"live",type:"TOV",period:1,clock_sec_remaining:570}];
     const turnover=await getGameDetails("live");
     frames=buildCourtFrames(turnover.liveEvents);
-    assert.equal(frames.at(-1).possession,"opponent");
+    assert.equal(Object.hasOwn(frames.at(-1),"possession"),false);
     feed=updateLiveFeed(feed,frames,3000);
     log=[...log,{id:"s",game_remote_id:"live",type:"OPP_THREE_MADE",period:1,clock_sec_remaining:560,shot_x:3,shot_y:7}];
     const shot=await getGameDetails("live");
@@ -37,7 +37,7 @@ test("live details fetch fresh complete events from older servers even when all 
     feed=updateLiveFeed(feed,frames,6000);
     assert.equal(feed.active.frame.key,"s");
     assert.deepEqual(feed.active.frame.position,[21,3]);
-    assert.equal(frames.at(-1).possession,"team");
+    assert.equal(Object.hasOwn(frames.at(-1),"possession"),false);
     assert.equal(feedRequests,3,"each poll fetches fresh events, without a 30-second cache");
     fail=true;
     const offline=await getGameDetails("live");

@@ -13,7 +13,10 @@ import {
   SHOT_DISPLAY_MS,
   shotEvent,
   foulEvent,
+  readyCourtEvent,
+  sequencedFreeThrow,
 } from "../utils/liveCourtFeed";
+import { pendingLiveFoul } from "../utils/liveFoul";
 import { liveClock } from "../utils/liveClock";
 import CourtScene from "./CourtScene";
 import "./LiveCourt.css";
@@ -35,7 +38,7 @@ function feedReducer(state, action) {
       state,
       action.frames,
       action.now,
-      action.reset || state?.reset || state?.visible !== action.visible,
+      action.reset || action.hold || state?.reset || state?.visible !== action.visible,
     ),
     visible: action.visible,
     reset: action.reset,
@@ -53,6 +56,11 @@ export default function LiveCourt({
     () => buildCourtFrames(events ?? [], players),
     [events, players],
   );
+  const liveFoul = useMemo(() => pendingLiveFoul(game, frames), [game, frames]);
+  const hasFoulState = Object.hasOwn(game, "live_foul");
+  const feedFrames = useMemo(() => hasFoulState ? frames.filter(frame =>
+    !foulEvent(frame) && !(sequencedFreeThrow(frame) && frame.event.free_throw_number < frame.event.free_throw_total)
+  ) : frames, [frames, hasFoulState]);
   const [feed, dispatch] = useReducer(feedReducer, null);
   const [now, setNow] = useState(Date.now);
   const visible = useSyncExternalStore(
@@ -81,12 +89,13 @@ export default function LiveCourt({
   useEffect(() => {
     dispatch({
       type: "feed",
-      frames,
+      frames: feedFrames,
       now: Date.now(),
       visible,
       reset: feedError || !visible || !Array.isArray(events),
+      hold: !!liveFoul,
     });
-  }, [frames, feedError, visible, events]);
+  }, [feedFrames, feedError, visible, events, liveFoul]);
   useEffect(() => {
     if (!feed?.active) return;
     const timer = setTimeout(
@@ -97,16 +106,15 @@ export default function LiveCourt({
   }, [feed]);
 
   const complete = Array.isArray(events);
-  const latest = frames.at(-1);
   const currentPeriod = Number(game.current_period || 1);
-  const current =
-    Number(latest?.event.period) === currentPeriod ? latest : null;
-  const possession = complete && !feedError ? current?.possession : null;
+  const possession = ["team", "opponent"].includes(game.possession) ? game.possession : null;
   const active =
     feed?.active &&
     visible &&
     !feedError &&
-    (foulEvent(feed.active.frame) || feed.active.frame.made || shotRebound(frames, feed.active.frame)) &&
+    !liveFoul &&
+    (!hasFoulState || !foulEvent(feed.active.frame)) &&
+    readyCourtEvent(frames, feed.active.frame) &&
     frames.some(
       (frame) =>
         frame.key === feed.active.frame.key &&
@@ -118,13 +126,17 @@ export default function LiveCourt({
   const foul = active && foulEvent(active.frame) ? active : null;
   const team = teamName("Afeka"),
     opponent = teamName(game.opponent_name);
+  const foulCalloutTeam = liveFoul?.phase === "waiting"
+    ? (liveFoul.team === "team" ? "opponent" : "team")
+    : liveFoul?.team;
   const owner =
     possession === "team" ? team : possession === "opponent" ? opponent : null;
   const rebound = shotRebound(frames, shot?.frame);
-  const shotPerson = shot?.frame.made
+  const freeThrowShooter = shot && sequencedFreeThrow(shot.frame) && !shotRebound(frames, shot.frame);
+  const shotPerson = shot?.frame.made || freeThrowShooter
     ? playerName(shot.frame.name) || t("Not recorded")
     : rebound ? playerName(rebound.name) || (rebound.opponent ? opponent : team) : t("Not recorded");
-  const shotPersonLabel = t(shot?.frame.made ? "Scorer" : "Rebound");
+  const shotPersonLabel = t(freeThrowShooter ? "Shooter" : shot?.frame.made ? "Scorer" : "Rebound");
   const shotScore = `${game.team_score ?? 0} : ${game.opponent_score ?? 0}`;
   const period =
     currentPeriod > Number(game.quarters_count || 4)
@@ -147,12 +159,12 @@ export default function LiveCourt({
         </div>
         <CourtScene
           shot={shot}
-          possession={active ? null : possession}
+          possession={active || liveFoul ? null : possession}
           angle={-0.18}
           overhead
           reduced={reduced}
         />
-        {!active && owner && (
+        {!active && !liveFoul && owner && (
           <div
             className={`live-court-court-callout ${possession === "opponent" ? "live-court-callout-opponent live-court-callout-left" : ""}`}
             aria-live="polite"
@@ -164,6 +176,23 @@ export default function LiveCourt({
                 {t("Possession")}
               </strong>
             </div>
+          </div>
+        )}
+        {liveFoul && (
+          <div
+            className={`live-shot-result live-free-throw-sequence ${foulCalloutTeam === "opponent" ? "live-shot-result-right" : ""}`}
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          >
+            <span className="live-shot-team">{foulCalloutTeam === "opponent" ? opponent : team}</span>
+            <strong className="live-shot-outcome">{t(liveFoul.phase === "waiting" ? "Foul" : "Free throws")}</strong>
+            <span className="live-free-throw-shooter">
+              {liveFoul.phase === "shooter" ? t("Waiting for shooter") : liveFoul.shooterName ? `${t("Shooter")}: ${playerName(liveFoul.shooterName)}` : null}
+            </span>
+            <strong className="live-free-throw-attempt">
+              {liveFoul.phase === "waiting" ? t("Waiting for free throws") : `${t("Free throw")} ${liveFoul.attempt} ${t("of")} ${liveFoul.total}`}
+            </strong>
           </div>
         )}
         {shot && (

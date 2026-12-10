@@ -2,6 +2,10 @@ import { shotRebound } from "./liveCourt.js";
 
 export const shotEvent = frame => /^(OPP_)?(TWO|THREE|FT)_(MADE|MISS)$/.test(frame.event.type);
 export const foulEvent = frame => /^(OPP_)?(PF|TECH_PLAYER|TECH_BENCH|TECH_COACH)$/.test(frame.event.type);
+export const sequencedFreeThrow = frame => /^(OPP_)?FT_(MADE|MISS)$/.test(frame.event.type) &&
+  Number.isInteger(frame.event.free_throw_number) && Number.isInteger(frame.event.free_throw_total) &&
+  frame.event.free_throw_number >= 1 && frame.event.free_throw_number <= frame.event.free_throw_total && frame.event.free_throw_total <= 3;
+export const readyCourtEvent = (frames, frame) => foulEvent(frame) || frame.made || sequencedFreeThrow(frame) || !!shotRebound(frames, frame);
 export const SHOT_DISPLAY_MS = 6000;
 const signature = frame => JSON.stringify(frame.event);
 
@@ -10,7 +14,7 @@ export function updateLiveFeed(previous, frames, now, synchronize = false) {
   if (!previous || synchronize) return { known, receivedAt: now, active: null, pending: [], waiting: [] };
   previous = advanceLiveFeed(previous, now);
   const valid = frame => known.get(frame.key) === previous.known.get(frame.key);
-  const ready = frame => foulEvent(frame) || frame.made || !!shotRebound(frames, frame);
+  const ready = frame => readyCourtEvent(frames, frame);
   let active = previous.active && valid(previous.active.frame) && ready(previous.active.frame) ? { ...previous.active, frame: frames.find(frame => frame.key === previous.active.frame.key) } : null;
   const incoming = frames.filter(frame => !previous.known.has(frame.key) && (shotEvent(frame) || foulEvent(frame)));
   const candidates = [...(previous.waiting ?? []).filter(valid), ...incoming];
