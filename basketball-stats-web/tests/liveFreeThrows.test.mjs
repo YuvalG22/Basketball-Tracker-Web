@@ -51,8 +51,8 @@ test("court holds tablet attempts through time, polls and remounts, and clears o
     context.mock.timers.enable({apis:["Date","setTimeout","setInterval"],now:Date.now()});
     const game={id:"live",status:"LIVE",possession:"team",current_period:1,clock_sec_remaining:500,
       opponent_name:"Visitors",team_score:0,opponent_score:0};
-    const render=async(events,live_foul,language="en",key="court")=>act(async()=>root.render(
-      React.createElement(PreferencesContext.Provider,{value:{language}},React.createElement(LiveCourt,{key,game:{...game,live_foul},events:[...events]}))));
+    const render=async(events,live_foul,language="en",key="court",scores={})=>act(async()=>root.render(
+      React.createElement(PreferencesContext.Provider,{value:{language}},React.createElement(LiveCourt,{key,game:{...game,live_foul,...scores},events:[...events]}))));
     const card=()=>document.querySelector(".live-free-throw-sequence");
     await render([],null);
     assert.ok(document.querySelector(".possession-highlight"));
@@ -102,6 +102,52 @@ test("court holds tablet attempts through time, polls and remounts, and clears o
     assert.match(card().textContent,/זורק/);
     await render([foul,shot(2,2)],null);
     assert.equal(document.querySelector(".live-shot-outcome").textContent,"Free throw missed","a final FT miss appears before its rebound");
+
+    for (const team of ["team","opponent"]) {
+      const prefix=team==="team"?"":"OPP_";
+      const source={...foul,type:team==="team"?"OPP_PF":"PF"};
+      const state={...sequence,team,total:3};
+      const scores={team_score:10,opponent_score:20};
+      await render([source],state,"en","results",scores);
+      assert.equal(document.querySelectorAll(".live-free-throw-result").length,0,"unrecorded attempts have no outcome");
+      assert.ok(!card().querySelector(".live-shot-score"));
+      const made=shot(1,3,`${prefix}FT_MADE`);
+      scores[team==="team"?"team_score":"opponent_score"]++;
+      const expectedScore=team==="team"?"11 : 20":"10 : 21";
+      await render([source,made],{...state,attempt:2},"en","results",scores);
+      assert.match(card().querySelector(".live-free-throw-result.shot-made").textContent,/✓Free throw 1 of 3MADE/);
+      assert.equal(card().querySelector(".live-shot-score").textContent,expectedScore,"a made FT shows the server's updated score");
+      const highlighted=card().querySelector(".live-shot-score-highlight");
+      assert.equal(highlighted.textContent,team==="team"?"11":"21","only the scoring side is highlighted");
+      await act(async()=>context.mock.timers.tick(30000));
+      await render([source,made],{...state,attempt:2},"en","results",scores);
+      assert.equal(card().querySelectorAll(".live-free-throw-result").length,1,"polls do not duplicate recorded results");
+      assert.equal(card().querySelector(".live-shot-score").textContent,expectedScore,"the result and score remain while waiting for the next attempt");
+      const missed=shot(2,3,`${prefix}FT_MISS`);
+      await render([source,made,missed],{...state,attempt:3},"en","results",scores);
+      assert.match(card().querySelector(".live-free-throw-result.shot-missed").textContent,/✕Free throw 2 of 3MISSED/);
+      assert.equal(card().querySelectorAll(".live-free-throw-result").length,2);
+      assert.equal(card().querySelector(".live-shot-score").textContent,expectedScore,"a miss leaves the score unchanged");
+      assert.ok(!card().querySelector(".live-shot-score-highlight"),"a miss does not highlight a scoring side");
+      await render([source,made,missed],{...state,attempt:3},"en","results-reloaded",scores);
+      assert.equal(card().querySelectorAll(".live-free-throw-result").length,2,"reload preserves both outcomes");
+      await render([source,{...made,type:`${prefix}FT_MISS`},missed],{...state,attempt:3},"en","results-reloaded",{team_score:10,opponent_score:20});
+      assert.equal(card().querySelectorAll(".live-free-throw-result.shot-made").length,0,"corrected attempts update the displayed outcome");
+      assert.equal(card().querySelector(".live-shot-score").textContent,"10 : 20");
+      await render([source,made],{...state,attempt:3},"en","results-reloaded",scores);
+      assert.equal(card().querySelectorAll(".live-free-throw-result").length,1,"deleted attempts leave the result list");
+      await render([source,made,missed],{...state,attempt:3},"he","results-reloaded",scores);
+      assert.match(card().querySelector(".live-free-throw-result.shot-made").textContent,/נקלע/);
+      assert.match(card().querySelector(".live-free-throw-result.shot-missed").textContent,/הוחטא/);
+      scores[team==="team"?"team_score":"opponent_score"]++;
+      await render([source,made,missed,shot(3,3,`${prefix}FT_MADE`)],null,"en","results-reloaded",scores);
+      assert.ok(!card());
+      assert.equal(document.querySelector(".live-shot-outcome").textContent,"Free throw made");
+      assert.equal(document.querySelector(".live-free-throw-attempt").textContent,"Free throw 3 of 3");
+      assert.equal(document.querySelector(".live-shot-score").textContent,team==="team"?"12 : 20":"10 : 22","the final make also shows the updated score");
+      await render([source],null,"en","results-reloaded",scores);
+      assert.equal(document.querySelectorAll(".live-free-throw-result").length,0,"clearing a sequence removes its outcomes");
+    }
   } finally {
     await act(async()=>root.unmount());context.mock.timers.reset();await vite.close();dom.window.close();
   }

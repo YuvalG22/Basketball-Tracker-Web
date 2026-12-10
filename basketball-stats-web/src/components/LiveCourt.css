@@ -86,6 +86,31 @@
   color: #ffe2a3;
   font-variant-numeric: tabular-nums;
 }
+.live-free-throw-results {
+  display: grid;
+  gap: 0.25em;
+  padding: 0 0.6em 0.5em;
+  font-size: 0.7em;
+}
+.live-free-throw-result {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  padding: 0.3em 0.45em;
+  border-radius: 0.25em;
+  line-height: 1.35;
+}
+.live-free-throw-result.shot-made {
+  color: #c2f7d2;
+  background: #103d29;
+}
+.live-free-throw-result.shot-missed {
+  color: #ffd0c9;
+  background: #612d29;
+}
+.live-free-throw-result strong {
+  margin-inline-start: auto;
+}
 .live-shot-team::before {
   content: "";
   position: absolute;

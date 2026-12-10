@@ -10,13 +10,17 @@ export function pendingLiveFoul(game, frames) {
   const foulIndex = frames.findIndex(frame => frame.event.sync_key === state.foulKey);
   if (foulIndex < 0) return state;
   let attempt = state.attempt;
+  const results = new Map();
   for (const frame of frames.slice(foulIndex + 1)) {
     if (Number(frame.event.period) !== state.period ||
         /^(OPP_)?(PF|TECH_PLAYER|TECH_BENCH|TECH_COACH|TWO_(MADE|MISS)|THREE_(MADE|MISS))$/.test(frame.event.type)) break;
     if (frame.opponent !== (state.team === "opponent") || !/^(OPP_)?FT_(MADE|MISS)$/.test(frame.event.type) ||
         frame.event.free_throw_total !== state.total) continue;
     const recorded = frame.event.free_throw_number;
-    if (Number.isInteger(recorded) && recorded >= attempt && recorded <= state.total) attempt = recorded + 1;
+    if (!Number.isInteger(recorded) || recorded < 1 || recorded > state.total) continue;
+    results.set(recorded, frame);
+    if (recorded >= attempt) attempt = recorded + 1;
   }
-  return attempt > state.total ? null : { ...state, attempt };
+  return attempt > state.total ? null : { ...state, attempt,
+    results: [...results.values()].sort((a, b) => a.event.free_throw_number - b.event.free_throw_number) };
 }

@@ -45,6 +45,20 @@ function feedReducer(state, action) {
   };
 }
 
+function CourtScore({ game, team, opponent, highlight }) {
+  return (
+    <strong className="live-shot-score" dir="ltr" aria-label={`${team} ${game.team_score ?? 0}, ${opponent} ${game.opponent_score ?? 0}`}>
+      <span className={highlight === "team" ? "live-shot-score-highlight" : undefined}>
+        {game.team_score ?? 0}
+      </span>
+      {" : "}
+      <span className={highlight === "opponent" ? "live-shot-score-highlight" : undefined}>
+        {game.opponent_score ?? 0}
+      </span>
+    </strong>
+  );
+}
+
 export default function LiveCourt({
   game,
   players = EMPTY,
@@ -129,6 +143,8 @@ export default function LiveCourt({
   const foulCalloutTeam = liveFoul?.phase === "waiting"
     ? (liveFoul.team === "team" ? "opponent" : "team")
     : liveFoul?.team;
+  const freeThrowResults = liveFoul?.results ?? EMPTY;
+  const lastFreeThrow = freeThrowResults.at(-1);
   const owner =
     possession === "team" ? team : possession === "opponent" ? opponent : null;
   const rebound = shotRebound(frames, shot?.frame);
@@ -193,6 +209,20 @@ export default function LiveCourt({
             <strong className="live-free-throw-attempt">
               {liveFoul.phase === "waiting" ? t("Waiting for free throws") : `${t("Free throw")} ${liveFoul.attempt} ${t("of")} ${liveFoul.total}`}
             </strong>
+            {freeThrowResults.length > 0 && (
+              <>
+                <div className="live-free-throw-results">
+                  {freeThrowResults.map(result => (
+                    <div key={result.key} className={`live-free-throw-result ${result.made ? "shot-made" : "shot-missed"}`}>
+                      <span aria-hidden="true">{result.made ? "✓" : "✕"}</span>
+                      <span>{t("Free throw")} {result.event.free_throw_number} {t("of")} {result.event.free_throw_total}</span>
+                      <strong>{t(result.made ? "MADE" : "MISSED")}</strong>
+                    </div>
+                  ))}
+                </div>
+                <CourtScore game={game} team={team} opponent={opponent} highlight={lastFreeThrow.made ? liveFoul.team : null} />
+              </>
+            )}
           </div>
         )}
         {shot && (
@@ -207,16 +237,11 @@ export default function LiveCourt({
               {shot.frame.opponent ? opponent : team}
             </span>
             <strong className="live-shot-outcome">{t(shot.frame.label)}</strong>
+            {sequencedFreeThrow(shot.frame) && (
+              <span className="live-free-throw-attempt">{t("Free throw")} {shot.frame.event.free_throw_number} {t("of")} {shot.frame.event.free_throw_total}</span>
+            )}
             <span className="live-shot-person">{shotPersonLabel}: {shotPerson}</span>
-            <strong className="live-shot-score" dir="ltr" aria-label={`${team} ${game.team_score ?? 0}, ${opponent} ${game.opponent_score ?? 0}`}>
-              <span className={shot.frame.made && !shot.frame.opponent ? "live-shot-score-highlight" : undefined}>
-                {game.team_score ?? 0}
-              </span>
-              {" : "}
-              <span className={shot.frame.made && shot.frame.opponent ? "live-shot-score-highlight" : undefined}>
-                {game.opponent_score ?? 0}
-              </span>
-            </strong>
+            <CourtScore game={game} team={team} opponent={opponent} highlight={shot.frame.made ? (shot.frame.opponent ? "opponent" : "team") : null} />
           </div>
         )}
         {foul && (
