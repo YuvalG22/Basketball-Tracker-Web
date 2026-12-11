@@ -1,5 +1,15 @@
 # React + Vite
 
+## League page
+
+`/league` displays the standings and league-wide schedule from `src/data/league.json`,
+imported from the supplied `league_clean.json`. To refresh the data, replace this
+snapshot with the same schema and rebuild the site. The page shows its `updatedAt`
+timestamp; it does not automatically fetch updates. Published standings and points
+are preserved, including technical results. Times are shown in the league's
+`Asia/Jerusalem` timezone; unknown playoff participants, times and venues remain
+unconfirmed. League match IDs are external IDs and are not used as API summary links.
+
 ## Live court
 
 LIVE games show the court directly below the momentum graph, without a separate tab, heading, or view controls. The court shows the confirmed clock and infers possession from recorded events; floor team names, foul badges, and the standalone scoreboard are omitted. Possession appears only when known and after the current shot's six-second display ends. Newly received shots follow a white dashed arc from the recorded location to the rim, with a make/miss marker at the basket and a compact midcourt card showing the current confirmed score and scorer (makes) or recorded rebounder (misses). Misses wait for their recorded rebound before starting the full six-second display; unnamed team rebounds show the team. Makes appear immediately, and missing scorers say "Not recorded". Missing locations and free throws show the card only. Initial loads and reconnects synchronize without animating history or pending misses.

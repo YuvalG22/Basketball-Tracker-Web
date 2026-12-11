@@ -1,0 +1,1537 @@
+{
+  "updatedAt": "2026-12-11T13:42:10.150287+02:00",
+  "league": {
+    "id": "f6eccK",
+    "name": "ליגת אס\"א בכדורסל",
+    "season": "תשפ\"ז",
+    "timezone": "Asia/Jerusalem"
+  },
+  "teams": [
+    {
+      "id": "99mvcE",
+      "name": "המרכז האקדמי לוינסקי וינגייט",
+      "homeVenue": {
+        "name": "אולם הישגי, מכון וינגייט, נתניה",
+        "address": "מכון וינגייט"
+      }
+    },
+    {
+      "id": "63pvcF",
+      "name": "אוניברסיטת תל-אביב",
+      "homeVenue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      }
+    },
+    {
+      "id": "d6nvcG",
+      "name": "אוניברסיטת רייכמן",
+      "homeVenue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      }
+    },
+    {
+      "id": "a4mvcH",
+      "name": "המסלול האקדמי המכללה למינהל",
+      "homeVenue": {
+        "name": "אולם גמי",
+        "address": null
+      }
+    },
+    {
+      "id": "e6ovcI",
+      "name": "אוניברסיטת בר אילן",
+      "homeVenue": {
+        "name": "אולם כנפי רוח",
+        "address": "רחוב יצחק שמיר 22, גבעת שמואל"
+      }
+    },
+    {
+      "id": "f3cvcJ",
+      "name": "שנקר",
+      "homeVenue": {
+        "name": "אולם המנחיל",
+        "address": null
+      }
+    },
+    {
+      "id": "fcevcK",
+      "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+      "homeVenue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      }
+    },
+    {
+      "id": "74dvcL",
+      "name": "אגודת הסטודנטים אריאל",
+      "homeVenue": {
+        "name": "אולם היכל הספורט אריאל",
+        "address": "העצמאות 5, אריאל"
+      }
+    },
+    {
+      "id": "6epvcM",
+      "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+      "homeVenue": {
+        "name": "Test new playing field 2",
+        "address": null
+      }
+    },
+    {
+      "id": "88nvcN",
+      "name": "מכון טכנולוגי חולון",
+      "homeVenue": {
+        "name": "Test new playing field 2",
+        "address": null
+      }
+    }
+  ],
+  "standings": [
+    {
+      "stage": "ליגה סדירה",
+      "group": "בית 1",
+      "rows": [
+        {
+          "position": 1,
+          "teamId": "fcevcK",
+          "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+          "played": 3,
+          "wins": 2,
+          "losses": 1,
+          "pointsFor": 193,
+          "pointsAgainst": 179,
+          "difference": 14,
+          "leaguePoints": 5
+        },
+        {
+          "position": 2,
+          "teamId": "d6nvcG",
+          "name": "אוניברסיטת רייכמן",
+          "played": 3,
+          "wins": 2,
+          "losses": 1,
+          "pointsFor": 180,
+          "pointsAgainst": 174,
+          "difference": 6,
+          "leaguePoints": 5
+        },
+        {
+          "position": 3,
+          "teamId": "f3cvcJ",
+          "name": "שנקר",
+          "played": 2,
+          "wins": 2,
+          "losses": 0,
+          "pointsFor": 169,
+          "pointsAgainst": 107,
+          "difference": 62,
+          "leaguePoints": 4
+        },
+        {
+          "position": 4,
+          "teamId": "a4mvcH",
+          "name": "המסלול האקדמי המכללה למינהל",
+          "played": 2,
+          "wins": 2,
+          "losses": 0,
+          "pointsFor": 130,
+          "pointsAgainst": 108,
+          "difference": 22,
+          "leaguePoints": 4
+        },
+        {
+          "position": 5,
+          "teamId": "e6ovcI",
+          "name": "אוניברסיטת בר אילן",
+          "played": 3,
+          "wins": 1,
+          "losses": 2,
+          "pointsFor": 186,
+          "pointsAgainst": 196,
+          "difference": -10,
+          "leaguePoints": 4
+        },
+        {
+          "position": 6,
+          "teamId": "74dvcL",
+          "name": "אגודת הסטודנטים אריאל",
+          "played": 2,
+          "wins": 1,
+          "losses": 1,
+          "pointsFor": 129,
+          "pointsAgainst": 107,
+          "difference": 22,
+          "leaguePoints": 3
+        },
+        {
+          "position": 7,
+          "teamId": "99mvcE",
+          "name": "המרכז האקדמי לוינסקי וינגייט",
+          "played": 3,
+          "wins": 0,
+          "losses": 3,
+          "pointsFor": 150,
+          "pointsAgainst": 249,
+          "difference": -99,
+          "leaguePoints": 3
+        },
+        {
+          "position": 8,
+          "teamId": "63pvcF",
+          "name": "אוניברסיטת תל-אביב",
+          "played": 1,
+          "wins": 1,
+          "losses": 0,
+          "pointsFor": 89,
+          "pointsAgainst": 72,
+          "difference": 17,
+          "leaguePoints": 2
+        },
+        {
+          "position": 9,
+          "teamId": "88nvcN",
+          "name": "מכון טכנולוגי חולון",
+          "played": 2,
+          "wins": 0,
+          "losses": 2,
+          "pointsFor": 143,
+          "pointsAgainst": 157,
+          "difference": -14,
+          "leaguePoints": 2
+        },
+        {
+          "position": 10,
+          "teamId": "6epvcM",
+          "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+          "played": 1,
+          "wins": 0,
+          "losses": 1,
+          "pointsFor": 0,
+          "pointsAgainst": 20,
+          "difference": -20,
+          "leaguePoints": 0
+        }
+      ]
+    }
+  ],
+  "matches": [
+    {
+      "id": "46eCcv",
+      "stage": "ליגה סדירה",
+      "round": 1,
+      "encounter": 1,
+      "date": "2026-11-26",
+      "time": "20:30",
+      "isFinished": true,
+      "home": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": 75
+      },
+      "away": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": 56
+      },
+      "venue": {
+        "name": "אולם גמי",
+        "address": null
+      },
+      "number": 2
+    },
+    {
+      "id": "eajCcu",
+      "stage": "ליגה סדירה",
+      "round": 1,
+      "encounter": 1,
+      "date": "2026-11-26",
+      "time": "21:00",
+      "isFinished": true,
+      "home": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": 20
+      },
+      "away": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": 0
+      },
+      "venue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      },
+      "number": 1,
+      "technicalResult": {
+        "type": "אי הופעה",
+        "reason": "אי הופעת קבוצה"
+      }
+    },
+    {
+      "id": "abjCcx",
+      "stage": "ליגה סדירה",
+      "round": 1,
+      "encounter": 1,
+      "date": "2026-11-27",
+      "time": "10:45",
+      "isFinished": true,
+      "home": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": 71
+      },
+      "away": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": 56
+      },
+      "venue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      },
+      "number": 4
+    },
+    {
+      "id": "f8bCcD",
+      "stage": "ליגה סדירה",
+      "round": 2,
+      "encounter": 1,
+      "date": "2026-12-03",
+      "time": "20:30",
+      "isFinished": true,
+      "home": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": 78
+      },
+      "away": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": 45
+      },
+      "venue": {
+        "name": "אולם היובל אריאל",
+        "address": "מצדה 2, אריאל"
+      },
+      "number": 10
+    },
+    {
+      "id": "74fCcA",
+      "stage": "ליגה סדירה",
+      "round": 2,
+      "encounter": 1,
+      "date": "2026-12-03",
+      "time": "21:00",
+      "isFinished": true,
+      "home": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": 72
+      },
+      "away": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": 89
+      },
+      "venue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      },
+      "number": 7
+    },
+    {
+      "id": "98nCcB",
+      "stage": "ליגה סדירה",
+      "round": 2,
+      "encounter": 1,
+      "date": "2026-12-03",
+      "time": "21:00",
+      "isFinished": true,
+      "home": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": 68
+      },
+      "away": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": 70
+      },
+      "venue": {
+        "name": "אולם כנפי רוח",
+        "address": "רחוב יצחק שמיר 22, גבעת שמואל"
+      },
+      "number": 8
+    },
+    {
+      "id": "04aCcC",
+      "stage": "ליגה סדירה",
+      "round": 2,
+      "encounter": 1,
+      "date": "2026-12-03",
+      "time": "21:00",
+      "isFinished": true,
+      "home": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": 69
+      },
+      "away": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": 58
+      },
+      "venue": {
+        "name": "אולם המנחיל",
+        "address": null
+      },
+      "number": 9
+    },
+    {
+      "id": "15hCcz",
+      "stage": "ליגה סדירה",
+      "round": 2,
+      "encounter": 1,
+      "date": "2026-12-03",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "away": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "venue": {
+        "name": "Test new playing field 2",
+        "address": null
+      },
+      "number": 6
+    },
+    {
+      "id": "05oCcH",
+      "stage": "ליגה סדירה",
+      "round": 3,
+      "encounter": 1,
+      "date": "2026-12-10",
+      "time": "20:30",
+      "isFinished": true,
+      "home": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": 51
+      },
+      "away": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": 62
+      },
+      "venue": {
+        "name": "אולם בי\"ס לביא, רבבה",
+        "address": "הררי קדם 1, רבבה"
+      },
+      "number": 14
+    },
+    {
+      "id": "71dCcI",
+      "stage": "ליגה סדירה",
+      "round": 3,
+      "encounter": 1,
+      "date": "2026-12-10",
+      "time": "20:30",
+      "isFinished": true,
+      "home": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": 49
+      },
+      "away": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": 100
+      },
+      "venue": {
+        "name": "אולם הישגי, מכון וינגייט, נתניה",
+        "address": "מכון וינגייט"
+      },
+      "number": 15
+    },
+    {
+      "id": "b8iCcG",
+      "stage": "ליגה סדירה",
+      "round": 3,
+      "encounter": 1,
+      "date": "2026-12-10",
+      "time": "21:00",
+      "isFinished": true,
+      "home": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": 85
+      },
+      "away": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": 88
+      },
+      "venue": {
+        "name": "היכל ספורט קרית שרת, חולון",
+        "address": "גבעת התחמושת 27, חולון"
+      },
+      "number": 13
+    },
+    {
+      "id": "6cpCcF",
+      "stage": "ליגה סדירה",
+      "round": 3,
+      "encounter": 1,
+      "date": "2026-12-11",
+      "time": "10:45",
+      "isFinished": true,
+      "home": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": 52
+      },
+      "away": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": 55
+      },
+      "venue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      },
+      "number": 12
+    },
+    {
+      "id": "e6pCcE",
+      "stage": "ליגה סדירה",
+      "round": 3,
+      "encounter": 1,
+      "date": "2026-12-11",
+      "time": "11:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      },
+      "number": 11
+    },
+    {
+      "id": "6flCcy",
+      "stage": "ליגה סדירה",
+      "round": 1,
+      "encounter": 1,
+      "date": "2026-12-14",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "away": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "venue": {
+        "name": "היכל ספורט קרית שרת, חולון",
+        "address": "גבעת התחמושת 27, חולון"
+      },
+      "number": 5
+    },
+    {
+      "id": "00gCcL",
+      "stage": "ליגה סדירה",
+      "round": 4,
+      "encounter": 1,
+      "date": "2026-12-17",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "away": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם גמי",
+        "address": null
+      },
+      "number": 18
+    },
+    {
+      "id": "f2gCcM",
+      "stage": "ליגה סדירה",
+      "round": 4,
+      "encounter": 1,
+      "date": "2026-12-17",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "away": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "venue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      },
+      "number": 19
+    },
+    {
+      "id": "c2jCcN",
+      "stage": "ליגה סדירה",
+      "round": 4,
+      "encounter": 1,
+      "date": "2026-12-17",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "away": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם המנחיל",
+        "address": null
+      },
+      "number": 20
+    },
+    {
+      "id": "15nCcJ",
+      "stage": "ליגה סדירה",
+      "round": 4,
+      "encounter": 1,
+      "date": "2026-12-17",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "away": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "Test new playing field 2",
+        "address": null
+      },
+      "number": 16
+    },
+    {
+      "id": "bagCcK",
+      "stage": "ליגה סדירה",
+      "round": 4,
+      "encounter": 1,
+      "date": "2026-12-18",
+      "time": "11:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      },
+      "number": 17
+    },
+    {
+      "id": "06mCcP",
+      "stage": "ליגה סדירה",
+      "round": 5,
+      "encounter": 1,
+      "date": "2026-12-24",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "away": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם בי\"ס לביא, רבבה",
+        "address": "הררי קדם 1, רבבה"
+      },
+      "number": 22
+    },
+    {
+      "id": "a0bCcQ",
+      "stage": "ליגה סדירה",
+      "round": 5,
+      "encounter": 1,
+      "date": "2026-12-24",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "away": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם י\"א, מכון וינגייט",
+        "address": "מכון וינגייט"
+      },
+      "number": 23
+    },
+    {
+      "id": "11jCcO",
+      "stage": "ליגה סדירה",
+      "round": 5,
+      "encounter": 1,
+      "date": "2026-12-24",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "away": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "venue": {
+        "name": "היכל ספורט קרית שרת, חולון",
+        "address": "גבעת התחמושת 27, חולון"
+      },
+      "number": 21
+    },
+    {
+      "id": "58bCcR",
+      "stage": "ליגה סדירה",
+      "round": 5,
+      "encounter": 1,
+      "date": "2026-12-24",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "away": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם המנחיל",
+        "address": null
+      },
+      "number": 24
+    },
+    {
+      "id": "4anCcS",
+      "stage": "ליגה סדירה",
+      "round": 5,
+      "encounter": 1,
+      "date": "2026-12-24",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "away": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם כנפי רוח",
+        "address": "רחוב יצחק שמיר 22, גבעת שמואל"
+      },
+      "number": 25
+    },
+    {
+      "id": "aanCcw",
+      "stage": "ליגה סדירה",
+      "round": 1,
+      "encounter": 1,
+      "date": "2027-01-08",
+      "time": "11:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      },
+      "number": 3
+    },
+    {
+      "id": "11dCcX",
+      "stage": "ליגה סדירה",
+      "round": 6,
+      "encounter": 1,
+      "date": "2027-02-25",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "away": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם גמי",
+        "address": null
+      },
+      "number": 30
+    },
+    {
+      "id": "29mCcU",
+      "stage": "ליגה סדירה",
+      "round": 6,
+      "encounter": 1,
+      "date": "2027-02-25",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "away": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "venue": {
+        "name": "היכל ספורט קרית שרת, חולון",
+        "address": "גבעת התחמושת 27, חולון"
+      },
+      "number": 27
+    },
+    {
+      "id": "66iCcT",
+      "stage": "ליגה סדירה",
+      "round": 6,
+      "encounter": 1,
+      "date": "2027-02-25",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "away": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "venue": {
+        "name": "Test new playing field 2",
+        "address": null
+      },
+      "number": 26
+    },
+    {
+      "id": "86fCcV",
+      "stage": "ליגה סדירה",
+      "round": 6,
+      "encounter": 1,
+      "date": "2027-02-26",
+      "time": "10:45",
+      "isFinished": false,
+      "home": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      },
+      "number": 28
+    },
+    {
+      "id": "70mCcW",
+      "stage": "ליגה סדירה",
+      "round": 6,
+      "encounter": 1,
+      "date": "2027-02-26",
+      "time": "11:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      },
+      "number": 29
+    },
+    {
+      "id": "aebCcY",
+      "stage": "ליגה סדירה",
+      "round": 7,
+      "encounter": 1,
+      "date": "2027-03-04",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "away": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם י\"א, מכון וינגייט",
+        "address": "מכון וינגייט"
+      },
+      "number": 31
+    },
+    {
+      "id": "45dCc2",
+      "stage": "ליגה סדירה",
+      "round": 7,
+      "encounter": 1,
+      "date": "2027-03-04",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "away": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם גמי",
+        "address": null
+      },
+      "number": 35
+    },
+    {
+      "id": "74bCcZ",
+      "stage": "ליגה סדירה",
+      "round": 7,
+      "encounter": 1,
+      "date": "2027-03-04",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "away": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם המנחיל",
+        "address": null
+      },
+      "number": 32
+    },
+    {
+      "id": "17pCc0",
+      "stage": "ליגה סדירה",
+      "round": 7,
+      "encounter": 1,
+      "date": "2027-03-04",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "away": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם כנפי רוח",
+        "address": "רחוב יצחק שמיר 22, גבעת שמואל"
+      },
+      "number": 33
+    },
+    {
+      "id": "46jCc1",
+      "stage": "ליגה סדירה",
+      "round": 7,
+      "encounter": 1,
+      "date": "2027-03-04",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "away": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      },
+      "number": 34
+    },
+    {
+      "id": "29hCc4",
+      "stage": "ליגה סדירה",
+      "round": 8,
+      "encounter": 1,
+      "date": "2027-03-11",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "away": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם י\"א, מכון וינגייט",
+        "address": "מכון וינגייט"
+      },
+      "number": 37
+    },
+    {
+      "id": "52cCc5",
+      "stage": "ליגה סדירה",
+      "round": 8,
+      "encounter": 1,
+      "date": "2027-03-11",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "away": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם היובל אריאל",
+        "address": "מצדה 2, אריאל"
+      },
+      "number": 38
+    },
+    {
+      "id": "58oCc6",
+      "stage": "ליגה סדירה",
+      "round": 8,
+      "encounter": 1,
+      "date": "2027-03-11",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "away": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "venue": {
+        "name": "היכל ספורט קרית שרת, חולון",
+        "address": "גבעת התחמושת 27, חולון"
+      },
+      "number": 39
+    },
+    {
+      "id": "0fiCc3",
+      "stage": "ליגה סדירה",
+      "round": 8,
+      "encounter": 1,
+      "date": "2027-03-11",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "away": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "venue": {
+        "name": "Test new playing field 2",
+        "address": null
+      },
+      "number": 36
+    },
+    {
+      "id": "bfiCc7",
+      "stage": "ליגה סדירה",
+      "round": 8,
+      "encounter": 1,
+      "date": "2027-03-12",
+      "time": "10:45",
+      "isFinished": false,
+      "home": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      },
+      "number": 40
+    },
+    {
+      "id": "a3cDca",
+      "stage": "ליגה סדירה",
+      "round": 9,
+      "encounter": 1,
+      "date": "2027-03-18",
+      "time": "20:30",
+      "isFinished": false,
+      "home": {
+        "teamId": "a4mvcH",
+        "name": "המסלול האקדמי המכללה למינהל",
+        "score": null
+      },
+      "away": {
+        "teamId": "99mvcE",
+        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם גמי",
+        "address": null
+      },
+      "number": 43
+    },
+    {
+      "id": "85kCc8",
+      "stage": "ליגה סדירה",
+      "round": 9,
+      "encounter": 1,
+      "date": "2027-03-18",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "e6ovcI",
+        "name": "אוניברסיטת בר אילן",
+        "score": null
+      },
+      "away": {
+        "teamId": "6epvcM",
+        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "score": null
+      },
+      "venue": {
+        "name": "אולם כנפי רוח",
+        "address": "רחוב יצחק שמיר 22, גבעת שמואל"
+      },
+      "number": 41
+    },
+    {
+      "id": "1daCc9",
+      "stage": "ליגה סדירה",
+      "round": 9,
+      "encounter": 1,
+      "date": "2027-03-18",
+      "time": "21:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "d6nvcG",
+        "name": "אוניברסיטת רייכמן",
+        "score": null
+      },
+      "away": {
+        "teamId": "f3cvcJ",
+        "name": "שנקר",
+        "score": null
+      },
+      "venue": {
+        "name": "תיכון חדש הרצליה",
+        "address": null
+      },
+      "number": 42
+    },
+    {
+      "id": "30nDcc",
+      "stage": "ליגה סדירה",
+      "round": 9,
+      "encounter": 1,
+      "date": "2027-03-19",
+      "time": "10:45",
+      "isFinished": false,
+      "home": {
+        "teamId": "fcevcK",
+        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "88nvcN",
+        "name": "מכון טכנולוגי חולון",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט הדר אפקה",
+        "address": null
+      },
+      "number": 45
+    },
+    {
+      "id": "93jDcb",
+      "stage": "ליגה סדירה",
+      "round": 9,
+      "encounter": 1,
+      "date": "2027-03-19",
+      "time": "11:00",
+      "isFinished": false,
+      "home": {
+        "teamId": "63pvcF",
+        "name": "אוניברסיטת תל-אביב",
+        "score": null
+      },
+      "away": {
+        "teamId": "74dvcL",
+        "name": "אגודת הסטודנטים אריאל",
+        "score": null
+      },
+      "venue": {
+        "name": "מרכז הספורט באוניברסיטת ת\"א",
+        "address": "חיים לבנון 60, תל אביב-יפו"
+      },
+      "number": 44
+    },
+    {
+      "id": "23dDcd",
+      "stage": "פלייאוף",
+      "round": 1,
+      "encounter": 1,
+      "date": "2027-04-08",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "1st (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "4th (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "venue": null
+    },
+    {
+      "id": "1ddDcf",
+      "stage": "פלייאוף",
+      "round": 1,
+      "encounter": 1,
+      "date": "2027-04-08",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "2nd (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "3rd (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "venue": null
+    },
+    {
+      "id": "20kDce",
+      "stage": "פלייאוף",
+      "round": 2,
+      "encounter": 2,
+      "date": "2027-04-15",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "4th (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "1st (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "venue": null
+    },
+    {
+      "id": "28hDcg",
+      "stage": "פלייאוף",
+      "round": 2,
+      "encounter": 2,
+      "date": "2027-04-15",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "3rd (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "2nd (בית 1, ליגה סדירה)",
+        "score": null
+      },
+      "venue": null
+    },
+    {
+      "id": "32fDch",
+      "stage": "פלייאוף",
+      "round": 1,
+      "encounter": 1,
+      "date": "2027-05-13",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "1st (Semi-finals, משחק 1, פלייאוף)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "1st (Semi-finals, משחק 2, פלייאוף)",
+        "score": null
+      },
+      "venue": null
+    },
+    {
+      "id": "0deDci",
+      "stage": "פלייאוף",
+      "round": 2,
+      "encounter": 2,
+      "date": "2027-05-20",
+      "time": null,
+      "isFinished": false,
+      "home": {
+        "teamId": null,
+        "name": "1st (Semi-finals, משחק 2, פלייאוף)",
+        "score": null
+      },
+      "away": {
+        "teamId": null,
+        "name": "1st (Semi-finals, משחק 1, פלייאוף)",
+        "score": null
+      },
+      "venue": null
+    }
+  ],
+  "teamMatchIds": {
+    "99mvcE": [
+      "abjCcx",
+      "f8bCcD",
+      "71dCcI",
+      "f2gCcM",
+      "a0bCcQ",
+      "29mCcU",
+      "aebCcY",
+      "29hCc4",
+      "a3cDca"
+    ],
+    "63pvcF": [
+      "74fCcA",
+      "e6pCcE",
+      "bagCcK",
+      "a0bCcQ",
+      "aanCcw",
+      "70mCcW",
+      "45dCc2",
+      "bfiCc7",
+      "93jDcb"
+    ],
+    "d6nvcG": [
+      "eajCcu",
+      "74fCcA",
+      "b8iCcG",
+      "f2gCcM",
+      "4anCcS",
+      "11dCcX",
+      "46jCc1",
+      "52cCc5",
+      "1daCc9"
+    ],
+    "a4mvcH": [
+      "46eCcv",
+      "15hCcz",
+      "6cpCcF",
+      "00gCcL",
+      "58bCcR",
+      "11dCcX",
+      "45dCc2",
+      "58oCc6",
+      "a3cDca"
+    ],
+    "e6ovcI": [
+      "46eCcv",
+      "98nCcB",
+      "05oCcH",
+      "c2jCcN",
+      "4anCcS",
+      "70mCcW",
+      "17pCc0",
+      "29hCc4",
+      "85kCc8"
+    ],
+    "f3cvcJ": [
+      "04aCcC",
+      "71dCcI",
+      "c2jCcN",
+      "58bCcR",
+      "aanCcw",
+      "86fCcV",
+      "74bCcZ",
+      "0fiCc3",
+      "1daCc9"
+    ],
+    "fcevcK": [
+      "abjCcx",
+      "98nCcB",
+      "6cpCcF",
+      "15nCcJ",
+      "06mCcP",
+      "86fCcV",
+      "46jCc1",
+      "bfiCc7",
+      "30nDcc"
+    ],
+    "74dvcL": [
+      "f8bCcD",
+      "05oCcH",
+      "6flCcy",
+      "00gCcL",
+      "06mCcP",
+      "66iCcT",
+      "74bCcZ",
+      "52cCc5",
+      "93jDcb"
+    ],
+    "6epvcM": [
+      "eajCcu",
+      "15hCcz",
+      "e6pCcE",
+      "15nCcJ",
+      "11jCcO",
+      "66iCcT",
+      "aebCcY",
+      "0fiCc3",
+      "85kCc8"
+    ],
+    "88nvcN": [
+      "04aCcC",
+      "b8iCcG",
+      "6flCcy",
+      "bagCcK",
+      "11jCcO",
+      "29mCcU",
+      "17pCc0",
+      "58oCc6",
+      "30nDcc"
+    ]
+  }
+}

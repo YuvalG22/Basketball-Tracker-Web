@@ -121,28 +121,29 @@ test("league route matches the supplied standings and scoring totals in both lan
   const { default: App } = await vite.ssrLoadModule('/src/App.jsx');
   const { PreferencesContext } = await vite.ssrLoadModule('/src/preferences/context.js');
   const { leagueStandings } = await vite.ssrLoadModule('/src/data/leagueStandings.js');
-  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'אגודת הסטודנטים אריאל', 'המסלול האקדמי המכללה למינהל', 'אוניברסיטת תל-אביב', 'שנקר', 'אוניברסיטת בר אילן', 'המרכז האקדמי לוינסקי וינגייט', 'מכון טכנולוגי חולון', 'המכללה האקדמית להנדסה עש סמי שמעון אשדוד'];
+  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'שנקר', 'המסלול האקדמי המכללה למינהל', 'אוניברסיטת בר אילן', 'אגודת הסטודנטים אריאל', 'המרכז האקדמי לוינסקי וינגייט', 'אוניברסיטת תל-אביב', 'מכון טכנולוגי חולון', 'המכללה האקדמית להנדסה עש סמי שמעון אשדוד'];
   const records = [
-    [2, 2, 0, 141, 124, 4], [2, 1, 1, 92, 89, 3],
-    [1, 1, 0, 78, 45, 2], [1, 1, 0, 75, 56, 2],
-    [1, 1, 0, 89, 72, 2], [1, 1, 0, 69, 58, 2],
-    [2, 0, 2, 124, 145, 2], [2, 0, 2, 101, 149, 2],
-    [1, 0, 1, 58, 69, 1], [1, 0, 1, 0, 20, 0],
+    [3, 2, 1, 193, 179, 5], [3, 2, 1, 180, 174, 5],
+    [2, 2, 0, 169, 107, 4], [2, 2, 0, 130, 108, 4],
+    [3, 1, 2, 186, 196, 4], [2, 1, 1, 129, 107, 3],
+    [3, 0, 3, 150, 249, 3], [1, 1, 0, 89, 72, 2],
+    [2, 0, 2, 143, 157, 2], [1, 0, 1, 0, 20, 0],
   ];
   try {
     for (const language of ['en', 'he']) {
       await act(async () => renderInEnglish(React.createElement(PreferencesContext.Provider, { value: { language, theme: 'light' } },
         React.createElement(MemoryRouter, { initialEntries: ['/league'] }, React.createElement(App)))));
       assert.equal(container.querySelector('h1').textContent, language === 'he' ? 'טבלת הליגה' : 'League standings');
-      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', '+/-', 'Pts']);
+      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', 'זכות / חובה', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', 'PF / PA', '+/-', 'Pts']);
       const rows = [...container.querySelectorAll('tbody tr')];
       assert.equal(rows.length, 10);
       assert.deepEqual(rows.map(row => row.querySelector('th').textContent), language === 'he' ? hebrewTeams : leagueStandings.map(team => team.nameEn));
       rows.forEach((row, index) => {
         assert.equal(row.cells[0].textContent, String(index + 1));
         const [played, wins, losses, pointsFor, pointsAgainst, points] = records[index];
-        const scoring = language === 'he' ? `${pointsAgainst}:${pointsFor}` : `${pointsFor}:${pointsAgainst}`;
-        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), scoring, String(points)]);
+        const scoring = `${pointsFor} / ${pointsAgainst}`;
+        const difference = pointsFor - pointsAgainst;
+        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), scoring, difference > 0 ? `+${difference}` : String(difference), String(points)]);
       });
       assert.equal(container.querySelectorAll('tbody img').length, 10);
       assert.equal(container.querySelectorAll('tbody svg[role="img"]').length, 0);
@@ -156,6 +157,50 @@ test("league route matches the supplied standings and scoring totals in both lan
       assert.equal(active.textContent.trim(), language === 'he' ? 'ליגה' : 'League');
     }
   } finally { await act(async () => root.render(null)); }
+});
+
+test("league schedule filters compose, reset rounds across stages, and preserve unknown playoff details", async () => {
+  const { default: LeaguePage } = await vite.ssrLoadModule('/src/pages/LeaguePage.jsx');
+  await act(async () => renderInEnglish(React.createElement(LeaguePage)));
+  const matchRows = () => [...container.querySelectorAll('[data-match-id]')];
+  const choose = async (index, value) => {
+    await act(async () => {
+      const select = container.querySelectorAll('select')[index];
+      select.value = value;
+      select.dispatchEvent(new window.Event('change', { bubbles: true }));
+    });
+  };
+  const clear = async () => click([...container.querySelectorAll('button')].find(button => button.textContent === 'Clear filters'));
+  assert.equal(matchRows().length, 51);
+  assert.match(container.querySelector('[data-match-id="eajCcu"]').textContent, /20.*0.*Forfeit/);
+  assert.equal(container.querySelectorAll('[data-match-id] a').length, 0);
+  await choose(0, 'fcevcK');
+  assert.equal(matchRows().length, 9);
+  assert.ok(matchRows().every(row => row.textContent.includes('Afeka College')));
+  await choose(3, 'finished');
+  assert.equal(matchRows().length, 3);
+  await choose(3, 'scheduled');
+  assert.equal(matchRows().length, 6);
+  assert.ok(matchRows().every(row => row.textContent.includes('—')));
+  await clear();
+  await choose(3, 'finished');
+  assert.equal(matchRows().length, 11);
+  await clear();
+  await choose(2, '9');
+  assert.equal(matchRows().length, 5);
+  await choose(1, 'פלייאוף');
+  assert.equal(container.querySelectorAll('select')[2].value, 'all');
+  assert.equal(matchRows().length, 6);
+  assert.match(container.textContent, /Seed 1 · Group 1/);
+  assert.match(container.textContent, /Semi-final 1 winner/);
+  assert.match(container.textContent, /Time to be confirmed/);
+  assert.match(container.textContent, /Venue to be confirmed/);
+  await choose(3, 'finished');
+  assert.equal(matchRows().length, 0);
+  assert.match(container.textContent, /No games match these filters/);
+  await clear();
+  assert.equal(matchRows().length, 51);
+  await act(async () => root.render(null));
 });
 
 test("summary defaults to box score and supports click and keyboard tab selection", async () => {
