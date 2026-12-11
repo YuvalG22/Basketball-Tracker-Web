@@ -71,18 +71,19 @@ test("PIR displays signed game totals and follows the selected quarter", async (
   assert.equal(value('Shots rejected'),'1');
 });
 
-test("fouls drawn display separately in box score totals, player quarters and team stats", async () => {
+test("box score omits fouls drawn while player quarters and team stats display them", async () => {
   const players = [
     {player_id:'drawn-a',player_name:'Drawer A',fouls:1,fouls_drawn:2,defensive_rebounds:0,offensive_rebounds:0},
     {player_id:'drawn-b',player_name:'Drawer B',fouls:4,fouls_drawn:3,defensive_rebounds:0,offensive_rebounds:0},
   ];
   await render('/src/components/BoxScore.jsx',{game,players,events:[],lineupEvents:[]},'drawn-box');
   const headings = [...container.querySelectorAll('thead th')].map(cell => cell.textContent);
-  const fd = headings.indexOf('FD'), pf = headings.indexOf('PF');
-  assert.ok(fd > 0 && pf > 0);
-  assert.equal(container.querySelector('tbody tr').cells[fd].textContent,'2');
+  const pf = headings.indexOf('PF');
+  assert.equal(headings.includes('FD'),false);
+  assert.equal(container.querySelector('[title="Fouls drawn"]'),null);
+  assert.ok(pf > 0);
   assert.equal(container.querySelector('tbody tr').cells[pf].textContent,'1');
-  assert.equal(container.querySelector('tfoot tr').cells[fd].textContent,'5');
+  assert.equal(container.querySelector('tfoot tr').cells[pf].textContent,'5');
   const {PlayerGameDialog} = await vite.ssrLoadModule('/src/components/PlayerGameLog.jsx');
   await act(async () => renderInEnglish(React.createElement(PlayerGameDialog,{
     game:{...game,fouls:1,fouls_drawn:3,periods:[{period:2,fouls:0,fouls_drawn:2}]},playerName:'Drawer A',onClose(){},
@@ -540,7 +541,7 @@ test("box score preserves column and roster order without sorting controls", asy
     { player_id:'a',player_name:'Alpha',points:10 }, { player_id:'b',player_name:'Beta',points:2 }, { player_id:'c',player_name:'Gamma',points:30 },
   ].map(player => ({ ...player, defensive_rebounds:2,offensive_rebounds:1,assists:1,steals:0,blocks:0,fouls:3,turnovers:2,two_made:2,two_miss:1,three_made:1,three_miss:2,ft_made:0,ft_miss:0 }));
   await render('/src/components/BoxScore.jsx', { game,players,events:[],lineupEvents:[] }, 'sort-cycle');
-  assert.deepEqual([...container.querySelectorAll('thead th')].map(el=>el.textContent), ['Player','MIN','PTS','REB','AST','STL','BLK','FG','Threes','FT','TO','PF','FD','PIR','+/-']);
+  assert.deepEqual([...container.querySelectorAll('thead th')].map(el=>el.textContent), ['Player','MIN','PTS','REB','AST','STL','BLK','FG','Threes','FT','TO','PF','PIR','+/-']);
   assert.equal(container.querySelector('tbody tr').lastElementChild.textContent, '—');
   const names=()=>[...container.querySelectorAll('tbody tr')].map(row=>row.cells[0].querySelector('bdi').textContent);
   assert.deepEqual(names(),['Alpha','Beta','Gamma']);
@@ -566,7 +567,7 @@ test("box score totals aggregate both lineup groups, shooting, rebounds and reco
     ],
   }, 'box-totals');
   const cells = [...container.querySelectorAll('tfoot tr > *')];
-  assert.deepEqual(cells.map(cell => cell.textContent), ['Totals', '200:00', '45', '15', '6', '0', '6', '23/41', '5/17', '0/0', '12', '18', '—', '—', '+45']);
+  assert.deepEqual(cells.map(cell => cell.textContent), ['Totals', '200:00', '45', '15', '6', '0', '6', '23/41', '5/17', '0/0', '12', '18', '—', '+45']);
   assert.equal(container.querySelector('tbody button').textContent, '0Total Player 0');
   assert.equal(container.querySelector('tbody button').dir, 'ltr');
   assert.equal(container.querySelectorAll('tbody img, tbody svg').length, 0);
