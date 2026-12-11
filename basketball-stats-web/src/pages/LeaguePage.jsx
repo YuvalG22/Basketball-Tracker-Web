@@ -8,7 +8,7 @@ const columns = [
   ["GP", "Games played", "gamesPlayed"],
   ["W", "Wins", "wins"],
   ["L", "Losses", "losses"],
-  ["PF / PA", "Points for / against", "scoringRecord"],
+  ["PA:PF", "Points against : points for", "scoringRecord"],
   ["+/-", "Point difference", "pointDifference"],
   ["Pts", "League points", "leaguePoints"],
 ];
@@ -31,7 +31,6 @@ export default function LeaguePage() {
     if (!dates.has(match.date)) dates.set(match.date, []);
     dates.get(match.date).push(match);
   }
-  const completed = leagueMatches.filter(match => match.isFinished).length;
   const filtered = Object.values(filters).some(value => value !== "all");
   function updateFilter(key, value) {
     setFilters(current => ({ ...current, [key]: value, ...(key === "stage" ? { round: "all" } : {}) }));
@@ -45,13 +44,6 @@ export default function LeaguePage() {
       </div>
       <p className="text-xs text-muted">{t("Data updated")} <time dateTime={leagueUpdatedAt}>{dateLabel(leagueUpdatedAt, language, { hour: "2-digit", minute: "2-digit" })}</time></p>
     </header>
-
-    <dl className="grid grid-cols-3 gap-2 sm:gap-4">
-      {[["Teams", leagueTeams.length], ["Completed games", completed], ["Scheduled games", leagueMatches.length - completed]].map(([label, count]) =>
-        <div key={label} className="rounded-2xl border border-line bg-surface px-3 py-4 sm:px-5">
-          <dt className="text-xs text-muted sm:text-sm">{t(label)}</dt><dd className="mt-1 text-2xl font-bold sm:text-3xl">{count}</dd>
-        </div>)}
-    </dl>
 
     {leagueGroups.map(group => <StandingsTable key={`${group.stage}-${group.group}`} group={group} />)}
 
@@ -100,7 +92,7 @@ function StandingsTable({ group }) {
   return <div className="overflow-hidden rounded-[20px] border border-line bg-surface">
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line px-4 py-4">
       <h2 className="font-bold">{leagueStageName(group.stage, language)} · {groupName}</h2>
-      <span className="text-xs text-muted">{t("PF / PA")} · {t("Points for / against")}</span>
+      <span className="text-xs text-muted">{t("Points against : points for")}</span>
     </div>
     <div className="overflow-x-auto" role="region" aria-label={t("League standings, scroll for more statistics")} tabIndex={0}>
       <table className="w-full min-w-[42rem] table-fixed border-collapse text-sm">
@@ -109,7 +101,7 @@ function StandingsTable({ group }) {
         <thead><tr className="border-b border-line text-xs text-muted">
           <th scope="col" className="px-2 py-4 text-center">#</th>
           <th scope="col" className="sticky start-0 z-10 bg-surface px-3 py-4 text-start">{t("Team")}</th>
-          {columns.map(([label, full, key]) => <th key={key} scope="col" title={t(full)} className="px-2 py-4 text-center"><bdi dir="ltr">{t(label)}</bdi></th>)}
+          {columns.map(([label, full, key]) => <th key={key} scope="col" title={t(full)} className="px-2 py-4 text-center"><bdi dir={key === "scoringRecord" && language === "he" ? "rtl" : "ltr"}>{t(label)}</bdi></th>)}
         </tr></thead>
         <tbody>{group.rows.map(team => {
           const afeka = findTeam(team.logoName)?.id === "afeka";
@@ -120,7 +112,7 @@ function StandingsTable({ group }) {
               <div className="flex min-w-0 items-center gap-3"><TeamLogo name={team.logoName} className="h-9 w-9" /><span className="min-w-0 break-words">{language === "he" ? team.nameHe : team.nameEn}</span></div>
             </th>
             {columns.map(([, , key]) => <td key={key} dir="ltr" className={`px-2 py-4 text-center tabular-nums ${key === "leaguePoints" ? "font-bold text-accent" : ""}`}>
-              {key === "scoringRecord" ? `${team.pointsFor} / ${team.pointsAgainst}` : key === "pointDifference" && team[key] > 0 ? `+${team[key]}` : team[key]}
+              {key === "scoringRecord" ? `${team.pointsAgainst}:${team.pointsFor}` : key === "pointDifference" && team[key] > 0 ? `+${team[key]}` : team[key]}
             </td>)}
           </tr>;
         })}</tbody>

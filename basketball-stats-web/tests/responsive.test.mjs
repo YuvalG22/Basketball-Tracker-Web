@@ -134,14 +134,14 @@ test("league route matches the supplied standings and scoring totals in both lan
       await act(async () => renderInEnglish(React.createElement(PreferencesContext.Provider, { value: { language, theme: 'light' } },
         React.createElement(MemoryRouter, { initialEntries: ['/league'] }, React.createElement(App)))));
       assert.equal(container.querySelector('h1').textContent, language === 'he' ? 'טבלת הליגה' : 'League standings');
-      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', 'זכות / חובה', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', 'PF / PA', '+/-', 'Pts']);
+      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', 'זכות:חובה', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', 'PA:PF', '+/-', 'Pts']);
       const rows = [...container.querySelectorAll('tbody tr')];
       assert.equal(rows.length, 10);
       assert.deepEqual(rows.map(row => row.querySelector('th').textContent), language === 'he' ? hebrewTeams : leagueStandings.map(team => team.nameEn));
       rows.forEach((row, index) => {
         assert.equal(row.cells[0].textContent, String(index + 1));
         const [played, wins, losses, pointsFor, pointsAgainst, points] = records[index];
-        const scoring = `${pointsFor} / ${pointsAgainst}`;
+        const scoring = `${pointsAgainst}:${pointsFor}`;
         const difference = pointsFor - pointsAgainst;
         assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), scoring, difference > 0 ? `+${difference}` : String(difference), String(points)]);
       });
