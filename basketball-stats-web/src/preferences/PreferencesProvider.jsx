@@ -8,7 +8,7 @@ export default function PreferencesProvider({
   const [theme, setTheme] = useState(() => {
     try {
       const saved = localStorage.getItem("basketball-theme");
-      return saved === "dark" ? "dark" : "light";
+      return ["dark", "sofascore", "midnight", "ember", "violet"].includes(saved) ? "dark" : "light";
     } catch { return "light"; }
   });
   useEffect(() => {

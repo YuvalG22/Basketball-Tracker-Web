@@ -228,6 +228,46 @@ test("summary defaults to box score and supports click and keyboard tab selectio
   assert.equal(container.querySelectorAll('[role="tab"]')[0].getAttribute("aria-selected"), "true");
 });
 
+test("wide summary separates play by play from statistics and adapts when resized", async () => {
+  const previous = window.matchMedia;
+  let wide = true;
+  const listeners = new Set();
+  window.matchMedia = query => ({
+    matches: query === "(min-width: 1280px)" && wide,
+    addEventListener: (_, callback) => listeners.add(callback),
+    removeEventListener: (_, callback) => listeners.delete(callback),
+  });
+  try {
+    await render("/src/components/GameDetails.jsx", { game, players: [], events });
+    const overview = () => container.querySelector('.game-summary-overview');
+    const statistics = () => container.querySelector('.game-summary-statistics');
+    const tabs = () => [...statistics().querySelectorAll('[role="tab"]')];
+    assert.deepEqual(tabs().map(tab => tab.textContent), ["Box Score", "Team Stats", "Shot map"]);
+    assert.ok(overview().querySelector('.game-result'));
+    assert.ok(overview().querySelector('.momentum-chart'));
+    assert.ok(overview().querySelector('.play-by-play'));
+    assert.equal(statistics().querySelector('.play-by-play'), null);
+    assert.equal(container.querySelectorAll('.play-by-play').length, 1);
+    await click(tabs()[1]);
+    assert.equal(tabs()[1].getAttribute('aria-selected'), 'true');
+    assert.ok(overview().querySelector('.play-by-play'));
+    const resize = async value => act(async () => { wide = value; listeners.forEach(callback => callback()); });
+    await resize(false);
+    assert.deepEqual(tabs().map(tab => tab.textContent), ["Box Score", "Play by Play", "Team Stats", "Shot map"]);
+    assert.equal(overview().querySelector('.play-by-play'), null);
+    await click(tabs()[1]);
+    await resize(true);
+    assert.equal(tabs()[0].getAttribute('aria-selected'), 'true');
+    assert.ok(overview().querySelector('.play-by-play'));
+    await resize(false);
+    assert.equal(tabs()[1].getAttribute('aria-selected'), 'true');
+    assert.equal(container.querySelectorAll('.play-by-play').length, 1);
+  } finally {
+    await act(async () => root.render(null));
+    window.matchMedia = previous;
+  }
+});
+
 test("Hebrew player labels and an open performance dialog switch language without changing source data", async () => {
   const { PreferencesContext } = await vite.ssrLoadModule('/src/preferences/context.js');
   const { default: GameDetails } = await vite.ssrLoadModule('/src/components/GameDetails.jsx');
@@ -398,7 +438,7 @@ test("momentum labels show countdown clocks, period boundaries and overtime", ()
 });
 
 
-test("theme selector switches light and dark, restores the saved choice, and keeps Hebrew", async () => {
+test("theme selector switches light and dark, migrates saved themes, and keeps Hebrew", async () => {
   const { MemoryRouter } = await import("react-router-dom");
   const { default: Provider } = await vite.ssrLoadModule("/src/preferences/PreferencesProvider.jsx");
   const { default: Layout } = await vite.ssrLoadModule("/src/layout/MainLayout.jsx");
@@ -432,6 +472,17 @@ test("theme selector switches light and dark, restores the saved choice, and kee
     assert.equal(document.documentElement.lang, "he");
     assert.equal(document.documentElement.dataset.theme, "dark");
     assert.equal(themeButton("כהה").getAttribute("aria-pressed"), "true");
+    assert.equal(container.querySelectorAll('[role="group"] button').length, 2);
+    for (const [saved, expected] of [["sofascore", "dark"], ["midnight", "dark"], ["ember", "dark"], ["violet", "dark"], ["sand", "light"]]) {
+      localStorage.setItem("basketball-theme", saved);
+      window.eval(readFileSync(new URL('../public/preferences-init.js', import.meta.url), 'utf8'));
+      assert.equal(document.documentElement.dataset.theme, expected);
+      await act(async () => root.render(app(saved)));
+      assert.equal(document.documentElement.dataset.theme, expected);
+      assert.equal(localStorage.getItem("basketball-theme"), expected);
+      assert.equal(document.documentElement.dir, "rtl");
+      assert.equal(themeButton(expected === "dark" ? "כהה" : "בהיר").getAttribute("aria-pressed"), "true");
+    }
     await click(themeButton("בהיר"));
     assert.equal(document.documentElement.dataset.theme, "light");
     assert.equal(localStorage.getItem("basketball-theme"), "light");

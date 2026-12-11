@@ -150,6 +150,13 @@ button:not(:disabled), a {
   .play-table .play-score { font-size: 15px; }
 }
 .game-panels { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.game-summary-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (min-width: 1280px) {
+  .game-summary-layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); grid-template-areas: "statistics overview"; }
+  .game-summary-overview { grid-area: overview; }
+  .game-summary-statistics { grid-area: statistics; }
+  [dir="rtl"] .game-summary-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); grid-template-areas: "overview statistics"; }
+}
 .stats-dialog { position: fixed; inset: auto 0 0; margin: 0 auto; padding: 0; border: 0; width: 100%; max-width: 640px; max-height: 90dvh; border-radius: 20px 20px 0 0; color: var(--color-ink); background: var(--color-surface); }
 .stats-dialog::backdrop { background: rgb(0 0 0 / 60%); }
 .dialog-content { padding-bottom: env(safe-area-inset-bottom); }
@@ -162,20 +169,21 @@ button:not(:disabled), a {
 }
 
 :root { color-scheme: light; }
+/* SofaScore-inspired dark theme: neutral charcoal surfaces and blue accents. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-background: #090B0A;
-  --color-surface: #121613;
-  --color-raised: #1B221D;
-  --color-box-score-stripe: #151C17;
-  --color-box-score-section: #22362A;
-  --color-line: #2A352D;
-  --color-ink: #FAFCFA;
-  --color-muted: #A5B2A8;
-  --color-accent: #69D68A;
-  --color-orange: #e5a362;
-  --color-success: #147b4c;
-  --color-danger: #b82d48;
+  --color-background: #101114;
+  --color-surface: #1B1D21;
+  --color-raised: #25282E;
+  --color-box-score-stripe: #202329;
+  --color-box-score-section: #29374B;
+  --color-line: #353941;
+  --color-ink: #F1F3F7;
+  --color-muted: #A8AFBC;
+  --color-accent: #77B7FF;
+  --color-orange: #F3AA68;
+  --color-success: #1C8056;
+  --color-danger: #B83A4A;
 }
 :root[lang="he"] { --font-sans: Heebo, Arial, sans-serif; }
 [lang="he"] .tracking-\[0\.15em\] { letter-spacing: normal; }
@@ -242,7 +250,7 @@ select { max-width: 100%; }
 @media (min-width: 640px) { .home-scoreboard { gap: 20px; padding: 40px 24px; } .home-scoreboard > div:first-child, .home-scoreboard > div:last-child { font-size: 15px; } }
 
 .momentum-chart, .game-result, .play-by-play, .team-stats, .live-court { --momentum-team: #65b957; --momentum-opponent: #8185f5; }
-[data-theme="dark"] .momentum-chart, [data-theme="dark"] .game-result, [data-theme="dark"] .play-by-play, [data-theme="dark"] .team-stats, [data-theme="dark"] .live-court { --momentum-team: #70c35d; --momentum-opponent: #8185f5; }
+[data-theme="dark"] :is(.momentum-chart, .game-result, .play-by-play, .team-stats, .live-court) { --momentum-team: #3683E8; --momentum-opponent: #E19B52; }
 .game-result {
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--result-left) 28%, transparent), transparent 46%), linear-gradient(270deg, color-mix(in srgb, var(--result-right) 28%, transparent), transparent 46%);
 }

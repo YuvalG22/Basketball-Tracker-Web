@@ -2,7 +2,7 @@ import GameScoreboard, { StickyGameHeader } from "./GameScoreboard";
 import LiveIndicator from "./LiveIndicator";
 import GameShotMap from "./GameShotMap";
 import LiveCourt from "./LiveCourt";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, useSyncExternalStore } from "react";
 import TeamStats from "./TeamStats";
 import { formatGameRound } from "../utils/gameRound";
 import { usePreferences } from "../preferences/context";
@@ -11,6 +11,14 @@ import PlayByPlay from "./PlayByPlay";
 import MomentumChart from "./MomentumChart";
 import QuarterScores from "./QuarterScores";
 import { getPeriodScores, buildMomentumPoints } from "../utils/gameStats";
+
+const wideScreenQuery = "(min-width: 1280px)";
+function subscribeToScreenSize(callback) {
+  const query = window.matchMedia?.(wideScreenQuery);
+  query?.addEventListener?.("change", callback);
+  return () => query?.removeEventListener?.("change", callback);
+}
+const isWideScreen = () => window.matchMedia?.(wideScreenQuery).matches ?? false;
 export default function GameStatsView(props) {
   return <GameStatsContent key={props.game.id} {...props} />;
 }
@@ -26,11 +34,13 @@ function GameStatsContent({
 }) {
   const { t } = usePreferences();
   const [activeTab, setActiveTab] = useState("box");
+  const wide = useSyncExternalStore(subscribeToScreenSize, isWideScreen, () => false);
+  const selectedTab = wide && activeTab === "pbp" ? "box" : activeTab;
   const tabId = useId();
   const scoreboardRef = useRef(null);
   const tabs = [
     ["box", "Box Score"],
-    ["pbp", "Play by Play"],
+    ...(!wide ? [["pbp", "Play by Play"]] : []),
     ["team", "Team Stats"],
     ["shots", "Shot map"],
   ];
@@ -49,7 +59,8 @@ function GameStatsContent({
   return (
     <div>
       <StickyGameHeader scoreboardRef={scoreboardRef} game={game} homeTeamName={homeTeamName} awayTeamName={awayTeamName} homeScore={homeScore} awayScore={awayScore} events={events} />
-    <section className="space-y-5">
+    <section className="game-summary-layout">
+      <div className="game-summary-overview min-w-0 space-y-5">
       <GameHeader
         scoreboardRef={scoreboardRef}
         game={game}
@@ -64,7 +75,9 @@ function GameStatsContent({
         liveEvents={liveEvents}
         feedError={feedError}
       />
-      <div className="min-w-0">
+      {wide && <PlayByPlay events={events} game={game} players={players} />}
+      </div>
+      <div className="game-summary-statistics min-w-0">
         <div
           role="tablist"
           aria-label={t("Game statistics")}
@@ -74,7 +87,7 @@ function GameStatsContent({
               return;
             event.preventDefault();
             const direction = document.documentElement.dir === "rtl" ? -1 : 1;
-            const index = tabs.findIndex(([key]) => key === activeTab);
+            const index = tabs.findIndex(([key]) => key === selectedTab);
             const next =
               event.key === "Home"
                 ? 0
@@ -93,11 +106,11 @@ function GameStatsContent({
               key={key}
               id={`${tabId}-${key}`}
               role="tab"
-              aria-selected={activeTab === key}
+              aria-selected={selectedTab === key}
               aria-controls={`${tabId}-${key}-panel`}
-              tabIndex={activeTab === key ? 0 : -1}
+              tabIndex={selectedTab === key ? 0 : -1}
               onClick={() => setActiveTab(key)}
-              className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${activeTab === key ? "border-accent text-accent" : "border-transparent text-muted"}`}
+              className={`min-h-11 shrink-0 border-b-2 px-3 text-sm font-semibold ${selectedTab === key ? "border-accent text-accent" : "border-transparent text-muted"}`}
             >
               {t(label)}
             </button>
@@ -109,7 +122,7 @@ function GameStatsContent({
             id={`${tabId}-${key}-panel`}
             role="tabpanel"
             aria-labelledby={`${tabId}-${key}`}
-            hidden={activeTab !== key}
+            hidden={selectedTab !== key}
             tabIndex={0}
           >
             {key === "box" ? (

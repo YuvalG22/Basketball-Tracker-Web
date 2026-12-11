@@ -74,10 +74,13 @@ export default function HomePage() {
 
     <div className="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
       <div className="min-w-0 space-y-5">
-        <GameSummaryLink game={game} className="home-scorecard group block overflow-hidden rounded-[24px] border border-line bg-surface transition hover:border-accent">
+        <GameSummaryLink game={game} showUnavailableLabel={false} className="home-scorecard group block overflow-hidden rounded-[24px] border border-line bg-surface transition hover:border-accent">
           <div className="flex flex-wrap items-center justify-between gap-3 px-5 pt-5 sm:px-7 sm:pt-6">
             <h2 className="text-xs font-bold tracking-wide text-accent">{t("LAST GAME")}</h2>
-            <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${resultClass(result)}`}>{t(resultKey(result))}</span>
+            <div className="flex items-center gap-2">
+              {!canOpenSummary(game) && <span className="text-xs text-muted">{t("No stats available")}</span>}
+              <span className={`rounded-full px-3 py-1 text-xs font-bold text-white ${resultClass(result)}`}>{t(resultKey(result))}</span>
+            </div>
           </div>
           <div className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 px-4 text-xs text-muted">
             <span>{formatGameRound(game, t)}</span><span aria-hidden="true">·</span><span>{date(game.game_date_epoch)}</span><span aria-hidden="true">·</span><span>{t(game.is_home_game ? "Home game" : "Away game")}</span>
@@ -108,10 +111,15 @@ export default function HomePage() {
       <section className="min-w-0 rounded-[24px] border border-line bg-surface p-4 sm:p-5" aria-label={t("Recent games")}>
         <div className="mb-4 flex items-center justify-between gap-3"><h2 className="text-lg font-bold">{t("Recent games")}</h2><Link to={gamesLink} className="inline-flex min-h-11 items-center text-xs font-semibold text-accent">{t("View all games")}<ForwardArrow /></Link></div>
         {recent.length > 0 && <div className="mb-3 flex items-center justify-between gap-2 border-b border-line pb-4"><span className="text-xs text-muted">{t("Last 5")}</span><div className="flex gap-1.5" dir="ltr">{recent.slice(0, 5).reverse().map(item => <span key={item.id} title={`${teamName(item.opponent_name)}: ${item.team_score}-${item.opponent_score}`} aria-label={t(resultKey(resultOf(item)))} className={`flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold text-white ${resultClass(resultOf(item))}`}>{resultOf(item)}</span>)}</div></div>}
-        <div className="text-[10px] text-end text-muted">{t("Afeka College – opponent")}</div>
-        <ul className="divide-y divide-line">{recent.slice(0, 5).map(item => <li key={item.id}><GameSummaryLink game={item} className="flex min-w-0 items-center justify-between gap-3 rounded-xl py-3 transition hover:bg-raised">
+        <ul className="divide-y divide-line">{recent.slice(0, 5).map(item => <li key={item.id}><GameSummaryLink game={item} showUnavailableLabel={false} className="flex min-w-0 items-center justify-between gap-3 rounded-xl py-3 transition hover:bg-raised">
           <div className="flex min-w-0 items-center gap-2"><TeamLogo name={item.opponent_name} className="h-8 w-8" /><div className="min-w-0"><div className="break-words text-sm font-semibold">{teamName(item.opponent_name)}</div><div className="mt-1 text-[11px] text-muted">{formatGameRound(item, t)}</div><div className="mt-0.5 text-[11px] text-muted">{date(item.game_date_epoch)}</div></div></div>
-          <div className="shrink-0 text-end"><div dir="ltr" className="whitespace-nowrap text-sm font-bold tabular-nums">{item.team_score}–{item.opponent_score}</div><span className={`mt-1 inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ${resultClass(resultOf(item))}`}>{resultOf(item)}</span></div>
+          <div className="shrink-0 text-left">
+            <div dir="ltr" className="flex items-center justify-start gap-2">
+              <span className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold text-white ${resultClass(resultOf(item))}`}>{resultOf(item)}</span>
+              <div className="whitespace-nowrap text-sm font-bold tabular-nums">{item.is_home_game ? item.opponent_score : item.team_score}–{item.is_home_game ? item.team_score : item.opponent_score}</div>
+            </div>
+            {!canOpenSummary(item) && <span className="mt-1 block text-xs text-muted">{t("No stats available")}</span>}
+          </div>
         </GameSummaryLink></li>)}</ul>
         {history.isPending && <p role="status" className="py-4 text-sm text-muted">{t("Loading...")}</p>}
         <div className="mt-3 grid grid-cols-2 gap-2 border-t border-line pt-4"><Link to="/season" className="flex min-h-11 items-center justify-center rounded-xl bg-raised px-2 text-center text-xs font-semibold">{t("Season Stats")}</Link><Link to="/players" className="flex min-h-11 items-center justify-center rounded-xl bg-raised px-2 text-center text-xs font-semibold">{t("Players")}</Link></div>
@@ -158,7 +166,7 @@ function TeamOverview({ games }) {
   const losses = games?.filter(game => resultOf(game) === "L").length;
   const draws = games?.filter(game => resultOf(game) === "D").length;
   const average = key => games?.length ? (games.reduce((sum, game) => sum + Number(game[key] ?? 0), 0) / games.length).toFixed(1) : "—";
-  const stats = [["Record", games ? `${wins}–${losses}${draws ? `–${draws}` : ""}` : "—", draws ? "Wins / losses / draws" : "Wins / losses"], ["Win rate", games?.length ? `${Math.round(wins / games.length * 100)}%` : "—", "Completed games"], ["Points per game", average("team_score"), "Afeka"], ["Points allowed", average("opponent_score"), "Per game"]];
+  const stats = [["Record", games ? `${wins}–${losses}${draws ? `–${draws}` : ""}` : "—", draws ? "W/L/D" : "W/L"], ["Win rate", games?.length ? `${Math.round(wins / games.length * 100)}%` : "—", "Completed games"], ["Points per game", average("team_score"), "Afeka"], ["Points allowed", average("opponent_score"), "Per game"]];
   return <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{stats.map(([label, value, caption]) => <div key={label} className="rounded-2xl border border-line bg-surface px-4 py-4 sm:px-5"><div className="text-xs text-muted">{t(label)}</div><div dir="ltr" className="mt-2 w-fit text-3xl font-bold tracking-tight text-ink">{value}</div><div className="mt-1 text-[11px] text-muted">{t(caption)}</div></div>)}</div>;
 }
 
