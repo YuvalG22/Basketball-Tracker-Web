@@ -1,6 +1,5 @@
 import snapshot from "./league.json";
-import { englishTeamName, AFEKA_NAME_HE } from "../utils/teamNames";
-import { findTeam } from "../utils/teamLogos";
+import { englishTeamName, hebrewTeamName } from "../utils/teamNames";
 
 // Preserve published positions and points, including forfeits and tie-breaks.
 // Replace league.json to publish a newer snapshot.
@@ -13,7 +12,7 @@ export const leagueGroups = snapshot.standings.map(group => ({
   rows: group.rows.map(row => ({
     ...row,
     id: row.teamId,
-    nameHe: findTeam(row.name)?.id === "afeka" ? AFEKA_NAME_HE : row.name,
+    nameHe: hebrewTeamName(row.name),
     nameEn: englishTeamName(row.name),
     logoName: row.name,
     gamesPlayed: row.played,
@@ -29,7 +28,7 @@ export function leagueStageName(stage, language) {
 
 export function leagueTeamName(team, language) {
   if (team.teamId) {
-    if (language === "he") return findTeam(team.name)?.id === "afeka" ? AFEKA_NAME_HE : team.name;
+    if (language === "he") return hebrewTeamName(team.name);
     return englishTeamName(team.name);
   }
   const seed = team.name?.match(/^(\d+)(?:st|nd|rd|th) \(בית (\d+), ליגה סדירה\)$/);

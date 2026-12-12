@@ -9,7 +9,7 @@
   "teams": [
     {
       "id": "99mvcE",
-      "name": "המרכז האקדמי לוינסקי וינגייט",
+      "name": "לוינסקי וינגייט",
       "homeVenue": {
         "name": "אולם הישגי, מכון וינגייט, נתניה",
         "address": "מכון וינגייט"
@@ -33,7 +33,7 @@
     },
     {
       "id": "a4mvcH",
-      "name": "המסלול האקדמי המכללה למינהל",
+      "name": "המכללה למינהל",
       "homeVenue": {
         "name": "אולם גמי",
         "address": null
@@ -57,7 +57,7 @@
     },
     {
       "id": "fcevcK",
-      "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+      "name": "מכללת אפקה",
       "homeVenue": {
         "name": "מרכז הספורט הדר אפקה",
         "address": null
@@ -65,7 +65,7 @@
     },
     {
       "id": "74dvcL",
-      "name": "אגודת הסטודנטים אריאל",
+      "name": "אוניברסיטת אריאל",
       "homeVenue": {
         "name": "אולם היכל הספורט אריאל",
         "address": "העצמאות 5, אריאל"
@@ -73,7 +73,7 @@
     },
     {
       "id": "6epvcM",
-      "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+      "name": "סמי שמעון",
       "homeVenue": {
         "name": "Test new playing field 2",
         "address": null
@@ -96,7 +96,7 @@
         {
           "position": 1,
           "teamId": "fcevcK",
-          "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+          "name": "מכללת אפקה",
           "played": 3,
           "wins": 2,
           "losses": 1,
@@ -132,7 +132,7 @@
         {
           "position": 4,
           "teamId": "a4mvcH",
-          "name": "המסלול האקדמי המכללה למינהל",
+          "name": "המכללה למינהל",
           "played": 2,
           "wins": 2,
           "losses": 0,
@@ -156,7 +156,7 @@
         {
           "position": 6,
           "teamId": "74dvcL",
-          "name": "אגודת הסטודנטים אריאל",
+          "name": "אוניברסיטת אריאל",
           "played": 2,
           "wins": 1,
           "losses": 1,
@@ -168,7 +168,7 @@
         {
           "position": 7,
           "teamId": "99mvcE",
-          "name": "המרכז האקדמי לוינסקי וינגייט",
+          "name": "לוינסקי וינגייט",
           "played": 3,
           "wins": 0,
           "losses": 3,
@@ -204,7 +204,7 @@
         {
           "position": 10,
           "teamId": "6epvcM",
-          "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+          "name": "סמי שמעון",
           "played": 1,
           "wins": 0,
           "losses": 1,
@@ -227,7 +227,7 @@
       "isFinished": true,
       "home": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": 75
       },
       "away": {
@@ -256,7 +256,7 @@
       },
       "away": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": 0
       },
       "venue": {
@@ -279,12 +279,12 @@
       "isFinished": true,
       "home": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": 71
       },
       "away": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": 56
       },
       "venue": {
@@ -303,12 +303,12 @@
       "isFinished": true,
       "home": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": 78
       },
       "away": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": 45
       },
       "venue": {
@@ -356,7 +356,7 @@
       },
       "away": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": 70
       },
       "venue": {
@@ -399,12 +399,12 @@
       "isFinished": false,
       "home": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "away": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "venue": {
@@ -423,7 +423,7 @@
       "isFinished": true,
       "home": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": 51
       },
       "away": {
@@ -447,7 +447,7 @@
       "isFinished": true,
       "home": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": 49
       },
       "away": {
@@ -495,12 +495,12 @@
       "isFinished": true,
       "home": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": 52
       },
       "away": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": 55
       },
       "venue": {
@@ -524,7 +524,7 @@
       },
       "away": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "venue": {
@@ -548,7 +548,7 @@
       },
       "away": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "venue": {
@@ -567,12 +567,12 @@
       "isFinished": false,
       "home": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "away": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "venue": {
@@ -596,7 +596,7 @@
       },
       "away": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "venue": {
@@ -639,12 +639,12 @@
       "isFinished": false,
       "home": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "away": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "venue": {
@@ -687,12 +687,12 @@
       "isFinished": false,
       "home": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "away": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "venue": {
@@ -711,7 +711,7 @@
       "isFinished": false,
       "home": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "away": {
@@ -740,7 +740,7 @@
       },
       "away": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "venue": {
@@ -764,7 +764,7 @@
       },
       "away": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "venue": {
@@ -831,7 +831,7 @@
       "isFinished": false,
       "home": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "away": {
@@ -860,7 +860,7 @@
       },
       "away": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "venue": {
@@ -879,12 +879,12 @@
       "isFinished": false,
       "home": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "away": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "venue": {
@@ -903,7 +903,7 @@
       "isFinished": false,
       "home": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "away": {
@@ -951,12 +951,12 @@
       "isFinished": false,
       "home": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "away": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "venue": {
@@ -975,7 +975,7 @@
       "isFinished": false,
       "home": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "away": {
@@ -1004,7 +1004,7 @@
       },
       "away": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "venue": {
@@ -1052,7 +1052,7 @@
       },
       "away": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "venue": {
@@ -1071,7 +1071,7 @@
       "isFinished": false,
       "home": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "away": {
@@ -1095,7 +1095,7 @@
       "isFinished": false,
       "home": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "away": {
@@ -1124,7 +1124,7 @@
       },
       "away": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "venue": {
@@ -1143,7 +1143,7 @@
       "isFinished": false,
       "home": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "away": {
@@ -1167,7 +1167,7 @@
       "isFinished": false,
       "home": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "away": {
@@ -1191,12 +1191,12 @@
       "isFinished": false,
       "home": {
         "teamId": "a4mvcH",
-        "name": "המסלול האקדמי המכללה למינהל",
+        "name": "המכללה למינהל",
         "score": null
       },
       "away": {
         "teamId": "99mvcE",
-        "name": "המרכז האקדמי לוינסקי וינגייט",
+        "name": "לוינסקי וינגייט",
         "score": null
       },
       "venue": {
@@ -1220,7 +1220,7 @@
       },
       "away": {
         "teamId": "6epvcM",
-        "name": "המכללה האקדמית להנדסה עש סמי שמעון אשדוד",
+        "name": "סמי שמעון",
         "score": null
       },
       "venue": {
@@ -1263,7 +1263,7 @@
       "isFinished": false,
       "home": {
         "teamId": "fcevcK",
-        "name": "אפקה - המכללה האקדמית להנדסה בתל-אביב",
+        "name": "מכללת אפקה",
         "score": null
       },
       "away": {
@@ -1292,7 +1292,7 @@
       },
       "away": {
         "teamId": "74dvcL",
-        "name": "אגודת הסטודנטים אריאל",
+        "name": "אוניברסיטת אריאל",
         "score": null
       },
       "venue": {

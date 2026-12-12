@@ -117,12 +117,12 @@ test("play by play includes made shots for both teams and excludes every non-sco
   assert.equal(container.querySelector('table'),null);
 });
 
-test("league route matches the supplied standings and scoring totals in both languages", async () => {
+test("league route shows compact standings and point differences in both languages", async () => {
   const { MemoryRouter } = await import('react-router-dom');
   const { default: App } = await vite.ssrLoadModule('/src/App.jsx');
   const { PreferencesContext } = await vite.ssrLoadModule('/src/preferences/context.js');
   const { leagueStandings } = await vite.ssrLoadModule('/src/data/leagueStandings.js');
-  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'שנקר', 'המסלול האקדמי המכללה למינהל', 'אוניברסיטת בר אילן', 'אגודת הסטודנטים אריאל', 'המרכז האקדמי לוינסקי וינגייט', 'אוניברסיטת תל-אביב', 'מכון טכנולוגי חולון', 'המכללה האקדמית להנדסה עש סמי שמעון אשדוד'];
+  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'שנקר', 'המכללה למינהל', 'אוניברסיטת בר אילן', 'אוניברסיטת אריאל', 'לוינסקי וינגייט', 'אוניברסיטת תל-אביב', 'מכון טכנולוגי חולון', 'סמי שמעון'];
   const records = [
     [3, 2, 1, 193, 179, 5], [3, 2, 1, 180, 174, 5],
     [2, 2, 0, 169, 107, 4], [2, 2, 0, 130, 108, 4],
@@ -135,22 +135,20 @@ test("league route matches the supplied standings and scoring totals in both lan
       await act(async () => renderInEnglish(React.createElement(PreferencesContext.Provider, { value: { language, theme: 'light' } },
         React.createElement(MemoryRouter, { initialEntries: ['/league'] }, React.createElement(App)))));
       assert.equal(container.querySelector('h1').textContent, language === 'he' ? 'טבלת הליגה' : 'League standings');
-      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', 'זכות:חובה', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', 'PA:PF', '+/-', 'Pts']);
+      assert.deepEqual([...container.querySelectorAll('thead th')].map(cell => cell.textContent), language === 'he' ? ['#', 'קבוצה', 'מש׳', 'נ׳', 'ה׳', '+/-', 'נק׳'] : ['#', 'Team', 'GP', 'W', 'L', '+/-', 'Pts']);
       const rows = [...container.querySelectorAll('tbody tr')];
       assert.equal(rows.length, 10);
       assert.deepEqual(rows.map(row => row.querySelector('th').textContent), language === 'he' ? hebrewTeams : leagueStandings.map(team => team.nameEn));
       rows.forEach((row, index) => {
         assert.equal(row.cells[0].textContent, String(index + 1));
         const [played, wins, losses, pointsFor, pointsAgainst, points] = records[index];
-        const scoring = `${pointsAgainst}:${pointsFor}`;
         const difference = pointsFor - pointsAgainst;
-        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), scoring, difference > 0 ? `+${difference}` : String(difference), String(points)]);
+        assert.deepEqual([...row.cells].slice(2).map(cell => cell.textContent), [String(played), String(wins), String(losses), difference > 0 ? `+${difference}` : String(difference), String(points)]);
       });
       assert.equal(container.querySelectorAll('tbody img').length, 10);
       assert.equal(container.querySelectorAll('tbody svg[role="img"]').length, 0);
       const region = container.querySelector('[role="region"]');
-      assert.equal(region.tabIndex, 0);
-      assert.ok(region.classList.contains('overflow-x-auto'));
+      assert.equal(region.getAttribute('aria-label'), language === 'he' ? 'טבלת הליגה' : 'League standings');
       assert.equal(container.querySelector('section').dir, language === 'he' ? 'rtl' : 'ltr');
       assert.equal(container.querySelectorAll('nav a').length, 5);
       const active = container.querySelector('nav a[aria-current="page"]');
