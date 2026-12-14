@@ -48,6 +48,15 @@ export function LiveClock({ game, children, compact = false, inline = false }) {
       </span>
     );
   }
+  if (compact && children) {
+    return <div className="live-clock flex flex-col items-center font-semibold">
+      {children}
+      <div dir="ltr" className="flex items-center gap-1.5 text-xs leading-4 text-muted">
+        <span className="live-clock-time tabular-nums text-[#E23A3A]">{clock.text}</span>
+        <span>{t(period)}</span>
+      </div>
+    </div>;
+  }
   return (
     <div
       className={`live-clock font-semibold ${children ? `grid h-full grid-rows-[1fr_auto_1fr] justify-items-center ${compact ? "min-h-24 gap-1" : "min-h-36 gap-2 sm:min-h-40"}` : "mt-2 flex flex-col items-center gap-1"}`}
@@ -63,15 +72,9 @@ export function LiveClock({ game, children, compact = false, inline = false }) {
         <span dir="ltr" className={`${compact ? "text-[10px]" : "text-sm"} text-muted`}>
           {t(period)}
         </span>
-        <span className={`${compact ? "text-[10px]" : "text-xs"} text-muted`}>
-          {t(
-            clock.interrupted
-              ? "Live updates interrupted"
-              : game.is_clock_running
-                ? "Running"
-                : "Paused",
-          )}
-        </span>
+        {!clock.interrupted && <span className={`${compact ? "text-[10px]" : "text-xs"} text-muted`}>
+          {t(game.is_clock_running ? "Running" : "Paused")}
+        </span>}
       </div>
     </div>
   );

@@ -31,25 +31,25 @@ export default function BoxScore({ game, players, events, lineupEvents, shots = 
   return <div dir={language === "he" ? "rtl" : "ltr"} className="min-w-0 rounded-[20px] bg-surface">
     <div className="p-3"><h2 className="text-xl font-bold">{t("Box Score")}</h2></div>
     <div className="overflow-x-auto" role="region" aria-label={t("Player box score, scroll for more statistics")} tabIndex={0}>
-      <table dir={language === "he" ? "rtl" : "ltr"} className="w-full min-w-[60rem] table-fixed border-collapse text-[15px] xl:min-w-[54rem]">
+      <table dir={language === "he" ? "rtl" : "ltr"} className="w-full min-w-[54.25rem] table-fixed border-collapse text-[15px] sm:min-w-[60rem] xl:min-w-[54rem]">
         <colgroup>
           <col className="w-48" />
-          {columns.map(([, key]) => <col key={key} className="w-16 xl:w-14" />)}
+          {columns.map(([, key]) => <col key={key} className="w-13 sm:w-16 xl:w-14" />)}
         </colgroup>
         <thead><tr className="border-b border-line text-muted">
           <th scope="col" className="sticky start-0 bg-surface px-3 py-2 text-start font-bold">{t("Player")}</th>
-          {columns.map(([label, key]) => <th key={key} scope="col" dir={key === "plusMinus" ? "ltr" : undefined} title={key === "pir" ? t("Performance index rating") : undefined} className={`whitespace-nowrap px-1 py-2 text-center font-bold ${key === "points" ? "box-score-points" : ""}`}>{t(label)}</th>)}
+          {columns.map(([label, key]) => <th key={key} scope="col" dir={key === "plusMinus" ? "ltr" : undefined} title={key === "pir" ? t("Performance index rating") : undefined} className={`whitespace-nowrap px-0 py-2 text-center font-bold sm:px-1 ${key === "points" ? "box-score-points" : ""}`}>{t(label)}</th>)}
         </tr></thead>
         {groups.map(([label, group]) => <tbody key={label ?? "players"}>
           {label && <tr className="border-b border-line bg-box-score-section"><th scope="rowgroup" className="sticky start-0 bg-box-score-section px-3 py-1 text-start font-semibold">{t(label)}</th><td colSpan={columns.length} aria-hidden="true" /></tr>}
           {group.map((player, index) => <tr key={player.player_id} onClick={() => setSelectedId(String(player.player_id))} className={`cursor-pointer border-b border-line ${(index + (label ? groups[0][1].length : 0)) % 2 ? "bg-box-score-stripe" : "bg-surface"} hover:bg-line focus-within:bg-line last:border-b-0`}>
             <td className="sticky start-0 bg-inherit px-3 py-1"><button type="button" dir={language === "he" ? "rtl" : "ltr"} aria-haspopup="dialog" onClick={event => { event.stopPropagation(); setSelectedId(String(player.player_id)); }} className="flex min-h-7 w-full items-center gap-2 rounded-lg text-start focus-visible:outline-2 focus-visible:outline-accent"><span dir="ltr" className={`w-6 shrink-0 text-muted ${language === "he" ? "text-right" : "text-left"}`}>{player.player_number ?? "—"}</span><bdi className="min-w-0 truncate font-bold text-ink">{playerName(player.player_name)}</bdi>{onCourt.has(String(player.player_id)) && <LiveIndicator label={t("On court")} />}</button></td>
-            {columns.map(([, key]) => <td key={key} dir="ltr" className={`whitespace-nowrap px-1 py-1 text-center tabular-nums ${key === "points" ? "box-score-points font-extrabold" : ""}`}>{statValue(player, key)}</td>)}
+            {columns.map(([, key]) => <td key={key} dir="ltr" className={`whitespace-nowrap px-0 py-1 text-center tabular-nums sm:px-1 ${key === "points" ? "box-score-points font-extrabold" : ""}`}>{statValue(player, key)}</td>)}
           </tr>)}
         </tbody>)}
         <tfoot><tr className="border-t-2 border-line bg-box-score-section font-bold">
           <th scope="row" className="sticky start-0 bg-box-score-section px-3 py-2 text-start font-bold">{t("Totals")}</th>
-          {columns.map(([, key]) => <td key={key} dir="ltr" className={`whitespace-nowrap px-1 py-2 text-center font-bold tabular-nums ${key === "points" ? "box-score-points" : ""}`}>{statValue(totals, key)}</td>)}
+          {columns.map(([, key]) => <td key={key} dir="ltr" className={`whitespace-nowrap px-0 py-2 text-center font-bold tabular-nums sm:px-1 ${key === "points" ? "box-score-points" : ""}`}>{statValue(totals, key)}</td>)}
         </tr></tfoot>
       </table>
     </div>
