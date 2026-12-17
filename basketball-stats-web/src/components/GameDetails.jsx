@@ -77,11 +77,11 @@ function GameStatsContent({
       />
       {wide && <PlayByPlay events={events} game={game} players={players} />}
       </div>
-      <div className="game-summary-statistics min-w-0">
+      <div className="game-summary-statistics min-w-0 overflow-hidden rounded-[20px] bg-surface">
         <div
           role="tablist"
           aria-label={t("Game statistics")}
-          className="mb-4 flex gap-1 overflow-x-auto border-b border-line sm:gap-2"
+          className="flex gap-1 overflow-x-auto border-b border-line px-3 pt-2 sm:gap-2"
           onKeyDown={(event) => {
             if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key))
               return;
@@ -127,6 +127,7 @@ function GameStatsContent({
           >
             {key === "box" ? (
               <BoxScore
+                embedded
                 game={game}
                 players={players}
                 events={events}
@@ -134,16 +135,17 @@ function GameStatsContent({
                 shots={shots}
               />
             ) : key === "pbp" ? (
-              <PlayByPlay events={events} game={game} players={players} />
+              <PlayByPlay embedded events={events} game={game} players={players} />
             ) : key === "team" ? (
               <TeamStats
+                embedded
                 stats={teamStats}
                 opponentName={game.opponent_name}
                 game={game}
                 events={events}
               />
             ) : (
-              <GameShotMap shots={shots} opponentName={game.opponent_name} />
+              <GameShotMap embedded shots={shots} opponentName={game.opponent_name} />
             )}
           </div>
         ))}

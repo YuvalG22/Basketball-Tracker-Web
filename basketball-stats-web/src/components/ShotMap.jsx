@@ -1,17 +1,25 @@
 import { useState } from "react";
 import { usePreferences } from "../preferences/context";
+import { gameShots } from "../utils/gameShots.js";
+import ZoneMap from "./ZoneMap";
 
 export default function ShotMap({ shots = [] }) {
   const { t } = usePreferences();
   const [filter, setFilter] = useState("all");
+  const [view, setView] = useState("shots");
+  const validShots = gameShots(shots);
   return <>
-    <ShotChart shots={shots} filter={filter} />
-    <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label={t("Filter shots")}>
+    <div className="mb-3 flex justify-center gap-2" role="group" aria-label={t("Shot map view")}>
+      <FilterButton label="Shots" active={view === "shots"} onClick={() => setView("shots")} />
+      <FilterButton label="Zones" active={view === "zones"} onClick={() => setView("zones")} />
+    </div>
+    {view === "zones" ? <ZoneMap shots={validShots} /> : <ShotChart shots={validShots} filter={filter} />}
+    {view === "shots" && <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label={t("Filter shots")}>
       <FilterButton label={t("All shots")} active={filter === "all"} onClick={() => setFilter("all")} />
       <FilterButton label={t("Makes")} active={filter === "makes"} onClick={() => setFilter("makes")} />
       <FilterButton label={t("Misses")} active={filter === "misses"} onClick={() => setFilter("misses")} />
-    </div>
-    {shots.length === 0 && <p className="mt-3 text-center text-sm text-muted">{t("No shot locations recorded.")}</p>}
+    </div>}
+    {validShots.length === 0 && <p className="mt-3 text-center text-sm text-muted">{t("No shot locations recorded.")}</p>}
   </>;
 }
 

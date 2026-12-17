@@ -1,10 +1,10 @@
 import { usePreferences } from "../preferences/context";
 import { useState } from "react";
-import { filterPlays, periodLabel, scoreLabel, scoringAction, assistingPlayer } from "../utils/playByPlay";
+import { filterPlays, periodLabel, scoreLabel, scoringAction } from "../utils/playByPlay";
 export default function PlayByPlay({
   events,
   game,
-  players = []
+  embedded = false
 }) {
   const {
     t,
@@ -18,13 +18,13 @@ export default function PlayByPlay({
     length: regulation
   }, (_, index) => index + 1), ...events.map(event => Number(event.period)).filter(value => value > 0)])].sort((a, b) => a - b);
   const visible = filterPlays(events, period);
-  return <section className="play-by-play overflow-hidden rounded-[20px] bg-surface" aria-label={t("Play by Play")} style={{
+  return <section className={`play-by-play overflow-hidden bg-surface ${embedded ? "" : "rounded-[20px]"}`} aria-label={t("Play by Play")} style={{
     "--play-home": game.is_home_game ? "var(--momentum-team)" : "var(--momentum-opponent)",
     "--play-away": game.is_home_game ? "var(--momentum-opponent)" : "var(--momentum-team)"
   }}>
       <header className="border-b border-line p-4">
-        <h2 className="text-xl font-bold">{t("Play by Play")}</h2>
-        <p className="mt-1 text-xs text-muted">{t("Home team on the right, away team on the left")}</p>
+        {!embedded && <h2 className="text-xl font-bold">{t("Play by Play")}</h2>}
+        <p className={`text-xs text-muted ${embedded ? "" : "mt-1"}`}>{t("Home team on the right, away team on the left")}</p>
         <div className="mt-3 flex flex-wrap gap-1" role="group" aria-label={t("Filter by period")}>
           {["all", ...periods].map(value => <button key={value} aria-pressed={period === value} onClick={() => setPeriod(value)} className={`min-h-11 border-b-2 px-3 text-sm font-semibold ${period === value ? "border-accent text-accent" : "border-transparent text-muted"}`}>
               {value === "all" ? t("All periods") : t(periodLabel(value, regulation))}
@@ -48,15 +48,11 @@ export default function PlayByPlay({
             const scores = scoreLabel(event, game.is_home_game).split(" \u2013 ");
             const scoringColor = opponent ? "play-score-opponent" : "play-score-afeka";
             const seconds = Math.max(0, Number(event.clock_sec_remaining) || 0);
-            const assistName = playerName(assistingPlayer(event, players));
             const points = event.type.endsWith("THREE_MADE") ? 3 : event.type.endsWith("TWO_MADE") ? 2 : 1;
-            const action = <>
-                  <span className="play-scorer-line">
-                    <span className="play-scorer" dir={language === "he" ? "rtl" : "ltr"}>{playerName(event.player_name) ?? teamName(opponent ? game.opponent_name : "Afeka")}</span>
+            const action = <span className="play-scorer-line">
                     <span className={`play-points ${opponent ? "play-points-opponent" : ""}`} dir="ltr" aria-label={t(scoringAction(event.type))}>+{points}</span>
-                  </span>
-                  <span className="play-assist">{assistName ? <>{t("Assist:")}{" "}<span className="font-medium">{assistName}</span></> : "\u00a0"}</span>
-                </>;
+                    <span className="play-scorer" dir={language === "he" ? "rtl" : "ltr"}>{playerName(event.player_name) ?? teamName(opponent ? game.opponent_name : "Afeka")}</span>
+                  </span>;
             return <tr key={event.id ?? index} data-team-side={homeSide ? "home" : "away"}>
                     <td className={`play-home ${homeSide ? "play-active" : ""}`} dir={language === "he" ? "rtl" : "ltr"}>{homeSide ? action : null}</td>
                     <td className="play-score">

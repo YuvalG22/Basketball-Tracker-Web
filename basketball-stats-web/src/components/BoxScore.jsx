@@ -10,7 +10,7 @@ const columns = [["MIN", "seconds"], ["PTS", "points"], ["REB", "rebounds"], ["A
 const shot = (made, miss) => `${Number(made ?? 0)}/${Number(made ?? 0) + Number(miss ?? 0)}`;
 const statValue = (player, key) => key === "plusMinus" ? formatPlusMinus(player.plusMinus) : key === "seconds" ? formatMinutes(player.seconds) : key === "fg" ? shot(Number(player.two_made ?? 0) + Number(player.three_made ?? 0), Number(player.two_miss ?? 0) + Number(player.three_miss ?? 0)) : key === "three_made" ? shot(player.three_made, player.three_miss) : key === "ft_made" ? shot(player.ft_made, player.ft_miss) : player[key] ?? "—";
 const sum = (rows, key) => rows.length && rows.every(row => row[key] != null && Number.isFinite(Number(row[key]))) ? rows.reduce((total, row) => total + Number(row[key]), 0) : undefined;
-export default function BoxScore({ game, players, events, lineupEvents, shots = [] }) {
+export default function BoxScore({ game, players, events, lineupEvents, shots = [], embedded = false }) {
   const { t, playerName, language } = usePreferences();
   const [selectedId, setSelectedId] = useState(null);
   const histories = useQueries({ queries: players.map(player => ({ queryKey: ["player-details", String(player.player_id)], queryFn: () => getPlayerDetails(player.player_id), enabled: game.status !== "LIVE" && (player.defensive_rebounds == null || player.offensive_rebounds == null || String(player.player_id) === selectedId) })) });
@@ -28,8 +28,8 @@ export default function BoxScore({ game, players, events, lineupEvents, shots = 
   for (const key of ["two_made", "two_miss", "three_made", "three_miss", "ft_made", "ft_miss"]) totals[key] = rows.reduce((total, row) => total + Number(row[key] ?? 0), 0);
   // Team +/- is the score difference, rather than the sum of player stints.
   totals.plusMinus = [game.team_score, game.opponent_score].every(score => score != null && score !== "" && Number.isFinite(Number(score))) ? Number(game.team_score) - Number(game.opponent_score) : undefined;
-  return <div dir={language === "he" ? "rtl" : "ltr"} className="min-w-0 rounded-[20px] bg-surface">
-    <div className="p-3"><h2 className="text-xl font-bold">{t("Box Score")}</h2></div>
+  return <div dir={language === "he" ? "rtl" : "ltr"} className={`min-w-0 bg-surface ${embedded ? "" : "rounded-[20px]"}`}>
+    {!embedded && <div className="p-3"><h2 className="text-xl font-bold">{t("Box Score")}</h2></div>}
     <div className="overflow-x-auto" role="region" aria-label={t("Player box score, scroll for more statistics")} tabIndex={0}>
       <table dir={language === "he" ? "rtl" : "ltr"} className="w-full min-w-[54.25rem] table-fixed border-collapse text-[15px] sm:min-w-[60rem] xl:min-w-[54rem]">
         <colgroup>

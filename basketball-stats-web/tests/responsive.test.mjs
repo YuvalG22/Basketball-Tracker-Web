@@ -292,8 +292,7 @@ test("Hebrew player labels and an open performance dialog switch language withou
     assert.match(box.textContent, /נועם גרונדלנד/);
     assert.match(box.textContent, /גיא שטורמן/);
     assert.match(box.textContent, /Unknown Player/);
-    assert.match(container.querySelector('.play-table').textContent, /עידו דוד/);
-    assert.match(container.querySelector('.play-table').textContent, /גיא שטורמן/);
+    assert.equal(container.querySelector('.play-assist'), null);
     assert.equal(box.querySelector('svg[aria-label]'), null);
     assert.match(box.querySelector('button[aria-haspopup="dialog"]').textContent, /נועם גרונדלנד/);
     await click(box.querySelector('button[aria-haspopup="dialog"]'));
@@ -303,8 +302,6 @@ test("Hebrew player labels and an open performance dialog switch language withou
       await showLanguage(language);
       assert.equal(container.querySelector('dialog[open]'), dialog);
       assert.ok(dialog.textContent.includes(language === 'he' ? 'נועם גרונדלנד' : 'Noam Groundland'));
-      assert.ok(container.querySelector('.play-table').textContent.includes(language === 'he' ? 'עידו דוד' : 'Ido David'));
-      assert.ok(container.querySelector('.play-table').textContent.includes(language === 'he' ? 'גיא שטורמן' : 'Guy Shturman'));
     }
     assert.equal(JSON.stringify({ players, plays }), source);
   } finally {
@@ -317,7 +314,7 @@ test("timeline filters periods and overtime and shows an empty period", async ()
   await render("/src/components/PlayByPlay.jsx", { game, events });
   const button = text => [...container.querySelectorAll("button")].find(element => element.textContent === text);
   assert.match(container.textContent, /First Player/);
-  assert.match(container.textContent, /Assist: Assistant/);
+  assert.doesNotMatch(container.textContent, /Assist: Assistant/);
   assert.ok(container.querySelector("table.play-table"));
   assert.equal(container.querySelector("table.play-table").dir, "rtl");
   assert.deepEqual([...container.querySelectorAll("thead th")].map(cell => cell.textContent), [game.opponent_name, "", "Afeka College"]);
@@ -1031,6 +1028,59 @@ test("game shot map combines player shots, filters makes and misses, and normali
   assert.match(container.textContent,/No shot locations recorded/);
 });
 
+
+test("zone map uses all attempts, supports team changes and empty states", async () => {
+  await render("/src/components/GameShotMap.jsx", { shots: [
+    {type:"TWO_MADE",shot_x:7.5,shot_y:1.575},
+    {type:"TWO_MISS",shot_x:7.5,shot_y:1.575},
+    {type:"OPP_TWO_MADE",shot_x:7.5,shot_y:1.575},
+  ], opponentName:"Visitors" }, "zone-interactions");
+  const button = label => [...container.querySelectorAll("button")].find(node => node.textContent === label);
+  await click(button("Makes"));
+  await click(button("Zones"));
+  assert.equal(container.querySelectorAll("[data-zone]").length, 12);
+  assert.equal(container.querySelectorAll(".zone-stat-label").length, 10, "narrow corners use separate readable callouts");
+  assert.equal(container.querySelectorAll("svg text").length, 0, "labels do not shrink with SVG coordinates");
+  const cornerCallout = [...container.querySelectorAll("button")].find(node => node.textContent.includes("Left corner three"));
+  await click(cornerCallout);
+  assert.match(container.querySelector('[aria-live="polite"]').textContent, /Left corner three/);
+  assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /50%, 1\/2/);
+  assert.equal(button("Makes"), undefined);
+  await click(button("Shots"));
+  assert.equal(button("Makes").getAttribute("aria-pressed"), "true");
+  await click(button("Visitors"));
+  await click(button("Zones"));
+  assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /100%, 1\/1/);
+  await render("/src/components/ShotMap.jsx", { shots: [] }, "empty-zones");
+  await click(button("Zones"));
+  assert.equal(container.querySelectorAll("[data-zone]").length, 12);
+  assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /—, 0\/0/);
+  assert.match(container.textContent, /No shot locations recorded/);
+});
+
+test("zone hover follows court coordinates even when a masked three-point ray is the event target", async () => {
+  await render("/src/components/ShotMap.jsx", { shots: [] }, "zone-hit-testing");
+  await click([...container.querySelectorAll("button")].find(node => node.textContent === "Zones"));
+  const svg = container.querySelector("svg.zone-map");
+  svg.getBoundingClientRect = () => ({left:40, top:60, width:300, height:280});
+  const { shotZones } = await import("../src/utils/shotZones.js");
+  const maskedRay = container.querySelector('[data-zone="three-1"] path');
+  for (const zone of shotZones) {
+    await act(async () => maskedRay.dispatchEvent(new window.MouseEvent("pointermove", {
+      bubbles:true, clientX:40 + zone.anchor[0] * 20, clientY:60 + zone.anchor[1] * 20,
+    })));
+    assert.equal(container.querySelector(".zone-map-region-active").dataset.zone, zone.id, zone.label);
+  }
+  await act(async () => maskedRay.dispatchEvent(new window.MouseEvent("pointerdown", {
+    bubbles:true, clientX:190, clientY:140,
+  })));
+  assert.equal(container.querySelector(".zone-map-region-active").dataset.zone, "paint");
+  await act(async () => svg.dispatchEvent(new window.MouseEvent("pointerout", {bubbles:true})));
+  assert.equal(container.querySelector(".zone-map-region-active"), null);
+  const rim = container.querySelector('[data-zone="rim"]');
+  await act(async () => rim.dispatchEvent(new window.FocusEvent("focusin", {bubbles:true})));
+  assert.equal(container.querySelector(".zone-map-region-active").dataset.zone, "rim", "keyboard focus still highlights zones");
+});
 
 test("live summary updates preserve the selected tab and allow zero-event games", async () => {
   const live = {...game, status:'LIVE', current_period:1, clock_sec_remaining:600,
