@@ -124,7 +124,7 @@ function PlayerHeader({ season, player, averages, gamesCount, games, shots }) {
         aria-label={t("Season shot map")}
       >
         <h2 className="mb-4 text-lg font-bold">{t("Season shot map")}</h2>
-        <ShotMap shots={shots} />
+        <ShotMap allowZones shots={shots} />
         <SeasonStatistics
           games={games}
           averages={averages}

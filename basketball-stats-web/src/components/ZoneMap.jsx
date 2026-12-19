@@ -3,7 +3,7 @@ import { usePreferences } from "../preferences/context";
 import { aggregateShotZones, courtGeometry, insideThreePath, rimZonePath, shotZoneAt, zoneColor } from "../utils/shotZones.js";
 
 export default function ZoneMap({ shots }) {
-  const { t, language } = usePreferences();
+  const { t } = usePreferences();
   const id = `zones-${useId().replaceAll(":", "")}`;
   const [active, setActive] = useState(null);
   const zones = aggregateShotZones(shots);
@@ -22,15 +22,6 @@ export default function ZoneMap({ shots }) {
     setActive(shotZoneAt(x, y));
   }
   return <div className="mx-auto w-full max-w-[480px]">
-    <div dir="ltr" className="mb-2 grid grid-cols-2 gap-3">
-      {zones.filter(zone => zone.narrow).map(zone => <button type="button" key={zone.id} dir={language === "he" ? "rtl" : "ltr"}
-        className="rounded-lg border border-line bg-raised px-3 py-2 text-start text-ink"
-        onFocus={() => setActive(zone.id)} onBlur={() => setActive(null)}
-        onMouseEnter={() => setActive(zone.id)} onMouseLeave={() => setActive(null)} onClick={() => setActive(zone.id)}>
-        <span className="flex items-center gap-2 text-xs font-semibold"><span className="h-3 w-3 shrink-0 rounded-sm border border-line" style={{ background: zoneColor(zone.makes, zone.attempts) }} />{t(zone.label)}</span>
-        <span className="mt-1 flex items-baseline gap-2"><strong className="text-lg" dir="ltr">{percentage(zone)}</strong><span className="text-sm text-muted" dir="ltr">{zone.makes}/{zone.attempts}</span></span>
-      </button>)}
-    </div>
     <div dir="ltr" className="relative aspect-[15/14] w-full">
     <svg viewBox="0 0 15 14" preserveAspectRatio="none" className="zone-map absolute inset-0 h-full w-full border border-line bg-white" role="group" aria-label={t("Shot zones")}
       onPointerMove={highlightAtPointer} onPointerDown={highlightAtPointer} onPointerLeave={() => setActive(null)}>
@@ -73,9 +64,9 @@ export default function ZoneMap({ shots }) {
       {/* Masks only affect paint, not SVG hit testing. One surface handles all pointer input. */}
       <rect width="15" height="14" fill="transparent" pointerEvents="all" aria-hidden="true" />
     </svg>
-    {zones.filter(zone => !zone.narrow).map(zone => <div key={zone.id} aria-hidden="true"
+    {zones.map(zone => <div key={zone.id} aria-hidden="true"
       className={`zone-stat-label ${active === zone.id ? "zone-stat-label-active" : ""}`}
-      style={{ left: `${zone.anchor[0] / 15 * 100}%`, top: `${zone.anchor[1] / 14 * 100}%` }}>
+      style={{ left: `${(zone.narrow ? (zone.id === "corner-left" ? courtGeometry.cornerX : 15 - courtGeometry.cornerX) : zone.anchor[0]) / 15 * 100}%`, top: `${zone.anchor[1] / 14 * 100}%` }}>
       <strong dir="ltr">{percentage(zone)}</strong><span dir="ltr">{zone.makes}/{zone.attempts}</span>
     </div>)}
     </div>

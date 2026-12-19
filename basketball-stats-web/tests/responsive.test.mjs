@@ -122,13 +122,13 @@ test("league route shows compact standings and point differences in both languag
   const { default: App } = await vite.ssrLoadModule('/src/App.jsx');
   const { PreferencesContext } = await vite.ssrLoadModule('/src/preferences/context.js');
   const { leagueStandings } = await vite.ssrLoadModule('/src/data/leagueStandings.js');
-  const hebrewTeams = ['מכללת אפקה', 'אוניברסיטת רייכמן', 'שנקר', 'המכללה למינהל', 'אוניברסיטת בר אילן', 'אוניברסיטת אריאל', 'לוינסקי וינגייט', 'אוניברסיטת תל-אביב', 'מכון טכנולוגי חולון', 'סמי שמעון'];
+  const hebrewTeams = ['אוניברסיטת רייכמן', 'שנקר', 'המכללה למינהל', 'אוניברסיטת אריאל', 'מכללת אפקה', 'מכון טכנולוגי חולון', 'אוניברסיטת בר אילן', 'אוניברסיטת תל-אביב', 'לוינסקי וינגייט', 'סמי שמעון'];
   const records = [
-    [3, 2, 1, 193, 179, 5], [3, 2, 1, 180, 174, 5],
-    [2, 2, 0, 169, 107, 4], [2, 2, 0, 130, 108, 4],
-    [3, 1, 2, 186, 196, 4], [2, 1, 1, 129, 107, 3],
-    [3, 0, 3, 150, 249, 3], [1, 1, 0, 89, 72, 2],
-    [2, 0, 2, 143, 157, 2], [1, 0, 1, 0, 20, 0],
+    [4, 3, 1, 260, 233, 7], [3, 3, 0, 235, 152, 6],
+    [3, 3, 0, 199, 173, 6], [4, 1, 3, 267, 251, 5],
+    [3, 2, 1, 193, 179, 5], [4, 1, 3, 279, 304, 5],
+    [4, 1, 3, 231, 262, 5], [2, 2, 0, 163, 133, 4],
+    [4, 0, 4, 209, 329, 4], [1, 0, 1, 0, 20, 0],
   ];
   try {
     for (const language of ['en', 'he']) {
@@ -183,7 +183,7 @@ test("league schedule filters compose, reset rounds across stages, and preserve 
   assert.ok(matchRows().every(row => row.textContent.includes('—')));
   await clear();
   await choose(3, 'finished');
-  assert.equal(matchRows().length, 11);
+  assert.equal(matchRows().length, 16);
   await clear();
   await choose(2, '9');
   assert.equal(matchRows().length, 5);
@@ -1029,29 +1029,24 @@ test("game shot map combines player shots, filters makes and misses, and normali
 });
 
 
-test("zone map uses all attempts, supports team changes and empty states", async () => {
-  await render("/src/components/GameShotMap.jsx", { shots: [
+test("season zone map uses all attempts and supports empty states", async () => {
+  await render("/src/components/ShotMap.jsx", { allowZones: true, shots: [
     {type:"TWO_MADE",shot_x:7.5,shot_y:1.575},
     {type:"TWO_MISS",shot_x:7.5,shot_y:1.575},
-    {type:"OPP_TWO_MADE",shot_x:7.5,shot_y:1.575},
-  ], opponentName:"Visitors" }, "zone-interactions");
+  ] }, "zone-interactions");
   const button = label => [...container.querySelectorAll("button")].find(node => node.textContent === label);
   await click(button("Makes"));
   await click(button("Zones"));
   assert.equal(container.querySelectorAll("[data-zone]").length, 12);
-  assert.equal(container.querySelectorAll(".zone-stat-label").length, 10, "narrow corners use separate readable callouts");
+  assert.equal(container.querySelectorAll(".zone-stat-label").length, 12, "all zones show badges on the court");
   assert.equal(container.querySelectorAll("svg text").length, 0, "labels do not shrink with SVG coordinates");
-  const cornerCallout = [...container.querySelectorAll("button")].find(node => node.textContent.includes("Left corner three"));
-  await click(cornerCallout);
+  await act(async () => container.querySelector('[data-zone="corner-left"]').focus());
   assert.match(container.querySelector('[aria-live="polite"]').textContent, /Left corner three/);
   assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /50%, 1\/2/);
   assert.equal(button("Makes"), undefined);
   await click(button("Shots"));
   assert.equal(button("Makes").getAttribute("aria-pressed"), "true");
-  await click(button("Visitors"));
-  await click(button("Zones"));
-  assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /100%, 1\/1/);
-  await render("/src/components/ShotMap.jsx", { shots: [] }, "empty-zones");
+  await render("/src/components/ShotMap.jsx", { allowZones: true, shots: [] }, "empty-zones");
   await click(button("Zones"));
   assert.equal(container.querySelectorAll("[data-zone]").length, 12);
   assert.match(container.querySelector('[data-zone="rim"]').getAttribute("aria-label"), /—, 0\/0/);
@@ -1059,7 +1054,7 @@ test("zone map uses all attempts, supports team changes and empty states", async
 });
 
 test("zone hover follows court coordinates even when a masked three-point ray is the event target", async () => {
-  await render("/src/components/ShotMap.jsx", { shots: [] }, "zone-hit-testing");
+  await render("/src/components/ShotMap.jsx", { allowZones: true, shots: [] }, "zone-hit-testing");
   await click([...container.querySelectorAll("button")].find(node => node.textContent === "Zones"));
   const svg = container.querySelector("svg.zone-map");
   svg.getBoundingClientRect = () => ({left:40, top:60, width:300, height:280});
