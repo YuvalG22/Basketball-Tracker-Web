@@ -11,7 +11,7 @@ function subscribeToMapWidth(callback) {
 }
 const isWideMap = () => window.matchMedia?.(wideMapQuery).matches ?? false;
 
-export default function ShotMap({ shots = [], allowZones = false }) {
+export default function ShotMap({ shots = [], allowZones = false, highlightedShot = null }) {
   const { t } = usePreferences();
   const [filter, setFilter] = useState("all");
   const [view, setView] = useState("shots");
@@ -27,7 +27,7 @@ export default function ShotMap({ shots = [], allowZones = false }) {
     <div className={sideBySide ? "grid min-w-0 grid-cols-2 items-start gap-6" : undefined}>
     {(!showZones || sideBySide) && <div className="min-w-0">
       {sideBySide && <h3 className="mb-3 text-center text-base font-bold">{t("Shots")}</h3>}
-      <ShotChart shots={validShots} filter={filter} expanded={sideBySide} />
+      <ShotChart shots={validShots} filter={filter} expanded={sideBySide} highlightedShot={validShots.includes(highlightedShot) ? highlightedShot : null} />
     <div className="mt-3 flex flex-wrap justify-center gap-2" role="group" aria-label={t("Filter shots")}>
       <FilterButton label={t("All shots")} active={filter === "all"} onClick={() => setFilter("all")} />
       <FilterButton label={t("Makes")} active={filter === "makes"} onClick={() => setFilter("makes")} />
@@ -46,12 +46,14 @@ export default function ShotMap({ shots = [], allowZones = false }) {
 function ShotChart({
   shots,
   filter,
+  highlightedShot,
   expanded = false
 }) {
   const {
     t
   } = usePreferences();
   const filteredShots = shots.filter(shot => {
+    if (shot === highlightedShot) return true;
     const isMade = shot.type === "TWO_MADE" || shot.type === "THREE_MADE";
     if (filter === "makes") {
       return isMade;
@@ -68,9 +70,12 @@ function ShotChart({
       const x = Number(shot.shot_x);
       const y = Number(shot.shot_y);
       const isMade = shot.type === "TWO_MADE" || shot.type === "THREE_MADE";
-      return <div key={index} className="absolute -translate-x-1/2 -translate-y-1/2" style={{
+      const highlighted = shot === highlightedShot;
+      return <div key={shot.id ?? index} data-shot-id={shot.id} data-highlighted={highlighted || undefined} className={`absolute -translate-x-1/2 -translate-y-1/2 ${highlighted ? "z-10 rounded-full bg-white p-0.5 ring-2 ring-accent shadow-lg" : ""}`} style={{
         left: `${x / 15 * 100}%`,
-        top: `${y / 14 * 100}%`
+        top: `${y / 14 * 100}%`,
+        opacity: highlightedShot && !highlighted ? 0.35 : 1,
+        scale: highlighted ? "1.1" : undefined
       }}>
 
             {isMade ? <div className="h-3 w-3 rounded-full border-[3px] border-success" /> : <div className="relative h-3 w-3">

@@ -23,11 +23,11 @@ export default function TeamStats({ stats, opponentName, game, events, embedded 
         <ShootingDonut shooting={stats[away]?.[key]} team={names[away]} label={t(label)} color={colors[away]} />
       </div>;
       const a = value(home, key), b = value(away, key);
-      const max = Math.max(a ?? 0, b ?? 0, 1);
+      const total = Number(a ?? 0) + Number(b ?? 0) || 1;
       const format = n => n == null ? "—" : n;
       return <div key={key} className="py-3" data-stat={key}>
         <div dir="rtl" className="grid grid-cols-[minmax(0,1fr)_minmax(0,2fr)_minmax(0,1fr)] items-center gap-2 text-sm"><span data-team-side="home" dir="ltr" className="text-right tabular-nums" title={a == null ? t("Not recorded") : undefined}>{format(a)}</span><span className="text-center text-xs text-muted">{t(label)}</span><span data-team-side="away" dir="ltr" className="text-left tabular-nums" title={b == null ? t("Not recorded") : undefined}>{format(b)}</span></div>
-        {a != null && b != null && <div dir="rtl" className="mt-2 grid grid-cols-2 gap-2" aria-hidden="true"><div dir="ltr" className="flex justify-start rounded-full bg-raised"><span className={`team-stats-bar-${home} h-2.5 rounded-full`} style={{ width: `${a / max * 100}%` }} /></div><div dir="ltr" className="flex justify-end rounded-full bg-raised"><span className={`team-stats-bar-${away} h-2.5 rounded-full`} style={{ width: `${b / max * 100}%` }} /></div></div>}
+        {a != null && b != null && <div dir="rtl" className="mt-2 grid grid-cols-2 gap-2" aria-hidden="true"><div dir="ltr" className="flex justify-start rounded-full bg-raised"><span className={`team-stats-bar-${home} h-2.5 rounded-full`} style={{ width: `${a / total * 100}%`, opacity: Number(a) < Number(b) ? 0.7 : 1 }} /></div><div dir="ltr" className="flex justify-end rounded-full bg-raised"><span className={`team-stats-bar-${away} h-2.5 rounded-full`} style={{ width: `${b / total * 100}%`, opacity: Number(b) < Number(a) ? 0.7 : 1 }} /></div></div>}
       </div>;
     })}</div>
   </section>;

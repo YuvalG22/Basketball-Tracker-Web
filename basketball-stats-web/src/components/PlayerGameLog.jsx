@@ -4,7 +4,7 @@ import { formatPlusMinus } from "../utils/plusMinus";
 import { useMinutes } from "../timing/context";
 import { formatMinutes } from "../utils/playingTime";
 import { formatGameRound, isPlayoffGame } from "../utils/gameRound";
-import ShotMap from "./ShotMap";
+import PlayerGameShots from "./PlayerGameShots";
 import { usePreferences } from "../preferences/context";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -315,6 +315,7 @@ export default function PlayerGameLog({ games, playerId, player, playerName }) {
         <PlayerGameDialog
           key={selectedId}
           game={selectedGame}
+          playerId={playerId}
           player={player}
           playerName={playerName}
           loading={results.isPending}
@@ -347,6 +348,9 @@ function GameHeading({ game, player, playerName, loading = false }) {
         : "D"
     : null;
   const date = Number(game.game_date_epoch);
+  const homeIsAfeka = game.is_home_game !== false;
+  const homeName = teamName(homeIsAfeka ? "Afeka" : game.opponent_name);
+  const awayName = teamName(homeIsAfeka ? game.opponent_name : "Afeka");
   return (
     <div className="flex flex-wrap items-center justify-between gap-3">
       <div className="flex min-w-0 items-center gap-3">
@@ -378,12 +382,15 @@ function GameHeading({ game, player, playerName, loading = false }) {
       </div>
       <div className="flex items-center gap-3">
         {valid ? (
-          <div className="text-end">
-            <div dir="ltr" className="text-lg font-bold tabular-nums">
-              {game.team_score} – {game.opponent_score}
+          <div data-player-game-score dir={language === "he" ? "rtl" : "ltr"} className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 text-center">
+            <div data-team-side="home" className="min-w-0">
+              <div dir="ltr" className="text-lg font-bold tabular-nums">{homeIsAfeka ? game.team_score : game.opponent_score}</div>
+              <div className="break-words text-xs text-muted">{homeName}</div>
             </div>
-            <div className="text-xs text-muted">
-              {teamName("Afeka")} – {teamName(game.opponent_name)}
+            <span className="text-lg font-bold" aria-hidden="true">–</span>
+            <div data-team-side="away" className="min-w-0">
+              <div dir="ltr" className="text-lg font-bold tabular-nums">{homeIsAfeka ? game.opponent_score : game.team_score}</div>
+              <div className="break-words text-xs text-muted">{awayName}</div>
             </div>
           </div>
         ) : (
@@ -409,6 +416,7 @@ function GameHeading({ game, player, playerName, loading = false }) {
 export function PlayerGameDialog({
   game,
   player,
+  playerId,
   playerName,
   loading = false,
   onClose,
@@ -475,9 +483,13 @@ export function PlayerGameDialog({
           </div>
         )}
         <div className="mt-5 grid gap-5 md:grid-cols-2">
-          <section className="rounded-2xl bg-raised p-4 md:order-2">
-            <h3 className="mb-3 font-bold">{t("Shot map")}</h3>
-            <ShotMap shots={visibleGame.shots ?? []} />
+          <section className="min-h-0 min-w-0 rounded-2xl bg-raised p-4 md:order-2 md:[contain:size]">
+            <PlayerGameShots
+              game={game}
+              playerId={playerId ?? player?.player_id ?? player?.id}
+              period={selected ? String(period) : "all"}
+              fallbackShots={visibleGame.shots ?? []}
+            />
           </section>
           <div className="space-y-4">
             <section className="rounded-2xl bg-raised p-4">

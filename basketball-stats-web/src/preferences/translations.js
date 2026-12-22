@@ -44,6 +44,7 @@ export const hebrew = {
   "Recorded location": "מיקום רשום",
   "Available": "קיים",
   "Shot history": "היסטוריית זריקות",
+  "No field goals recorded for this period.": "לא נרשמו זריקות מהשדה ברבע זה.",
   "Camera angle": "זווית המצלמה",
   "Shot location": "מיקום הזריקה",
   "Recorded shot location": "מיקום זריקה שנרשם",
