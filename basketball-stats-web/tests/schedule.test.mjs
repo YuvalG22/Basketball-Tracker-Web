@@ -14,13 +14,33 @@ const fixture = {id:"fixture", status:"SCHEDULED", season:"26/27", opponent_name
 const legacy = {...fixture, id:"legacy", status:"FINISHED",has_events:true, season:undefined, opponent_name:"Legacy opponent", team_score:12, opponent_score:10};
 const live = {...fixture, id:"live", status:"LIVE", opponent_name:"Live opponent", team_score:3, opponent_score:5, is_home_game:false};
 const games = [fixture,legacy,live];
-async function render(url, data=games) {
-  const {default:Page} = await vite.ssrLoadModule("/src/pages/GamesPage.jsx");
+async function render(url, data=games, language="en", page="GamesPage") {
+  const {default:Page} = await vite.ssrLoadModule(`/src/pages/${page}.jsx`);
   const { PreferencesContext } = await vite.ssrLoadModule("/src/preferences/context.js");
   const client = new QueryClient(); client.setQueryData(["schedule-games"], data);
-  try { return renderToStaticMarkup(React.createElement(QueryClientProvider,{client},React.createElement(MemoryRouter,{initialEntries:[url]},React.createElement(PreferencesContext.Provider,{value:{language:"en",theme:"light"}},React.createElement(Page))))); }
+  try { return renderToStaticMarkup(React.createElement(QueryClientProvider,{client},React.createElement(MemoryRouter,{initialEntries:[url]},React.createElement(PreferencesContext.Provider,{value:{language,theme:"light"}},React.createElement(Page))))); }
   finally { client.clear(); }
 }
+
+test("postponed fixtures stay visible without scores, kickoff or summary and are skipped as next game", async () => {
+  const postponed = {...fixture, status:"POSTPONED", game_date_epoch:Date.parse("2026-12-24T21:00:00+02:00")};
+  const next = {...fixture, id:"next", game_date_epoch:Date.parse("2027-02-26T10:45:00+02:00")};
+  const rows = [postponed, next, {...legacy, season:"26/27"}];
+  assert.deepEqual(seasonGames(rows,"26/27").map(g=>g.id), ["next","fixture","legacy"]);
+  assert.equal(seasonGames(rows,"26/27").find(g=>g.status==="SCHEDULED").id,"next");
+  const home = await render("/", [postponed, {...next,opponent_name:"Shenkar"}], "en", "HomePage");
+  assert.match(home, /Shenkar/);
+  assert.doesNotMatch(home, /Future opponent/);
+  assert.equal(scheduledGameTime(postponed), null);
+  assert.deepEqual(completedGames(rows).map(g=>g.id), ["legacy"]);
+  const html = await render("/games", [postponed]);
+  assert.match(html, /Postponed/); assert.match(html, /Original date/);
+  assert.doesNotMatch(html, /href="\/games\/fixture"|21:00|>0<|aria-label="(?:Win|Loss|Draw)"/);
+  const hebrew = await render("/games", [postponed], "he");
+  assert.match(hebrew, /נדחה/); assert.match(hebrew, /תאריך מקורי/);
+  const restored = {...postponed, status:"SCHEDULED", game_date_epoch:next.game_date_epoch-1000};
+  assert.equal(seasonGames([next,restored],"26/27").find(g=>g.status==="SCHEDULED").id,"fixture");
+});
 test("seasons include current and legacy; filtering excludes deleted games and orders by date", () => {
   assert.deepEqual(availableSeasons(games), ["26/27","25/26"]);
   assert.deepEqual(seasonGames(games,"25/26").map(g=>g.id), ["legacy"]);

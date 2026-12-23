@@ -132,6 +132,8 @@ export const hebrew = {
   "Season shooting": "קליעה עונתית",
   "All seasons": "כל העונות",
   Scheduled: "מתוכנן",
+  Postponed: "נדחה",
+  "Original date": "תאריך מקורי",
   Live: "בשידור חי",
   "No games in this season": "אין משחקים בעונה זו",
   League: "ליגה",
